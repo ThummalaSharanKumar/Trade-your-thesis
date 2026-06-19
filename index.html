@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurora">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vega — Trade your thesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+
+  /* ============ THEME TOKENS ============ */
+  :root, [data-theme="aurora"]{
+    --ink:#0A0B14; --ink-2:#0D0F1C; --panel:#14172A; --panel-2:#181C33;
+    --paper:#ECECF5; --muted:#ACAEC6; --muted-2:#8587A6;
+    --line:rgba(236,236,245,.09); --line-strong:rgba(236,236,245,.16);
+    --accent:#8B8CFF; --accent-rgb:139,140,255; --accent-text:#0B0B1A;
+    --accent-2-rgb:198,107,255;
+    --up:#4ADE9E; --up-rgb:74,222,158; --down:#FB6F84; --down-rgb:251,111,132;
+    --nav-bg:rgba(10,11,20,.72);
+    --tint:rgba(255,255,255,.018); --tint-2:rgba(255,255,255,.015);
+    --grid:rgba(236,236,245,.06); --ring-track:rgba(236,236,245,.1);
+    --shadow:0 40px 90px -40px rgba(0,0,0,.8); --shadow-sm:0 18px 50px -28px rgba(0,0,0,.7);
+    --inset:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  [data-theme="tide"]{
+    --ink:#08100F; --ink-2:#0A1514; --panel:#0F1C1B; --panel-2:#122321;
+    --paper:#E7F0EE; --muted:#A2B3AE; --muted-2:#798C87;
+    --line:rgba(231,240,238,.09); --line-strong:rgba(231,240,238,.16);
+    --accent:#2DD4DE; --accent-rgb:45,212,222; --accent-text:#03191B;
+    --accent-2-rgb:61,220,151;
+    --up:#46C28B; --up-rgb:70,194,139; --down:#F0565C; --down-rgb:240,86,92;
+    --nav-bg:rgba(8,16,15,.74);
+    --tint:rgba(255,255,255,.018); --tint-2:rgba(255,255,255,.015);
+    --grid:rgba(231,240,238,.06); --ring-track:rgba(231,240,238,.1);
+    --shadow:0 40px 90px -40px rgba(0,0,0,.8); --shadow-sm:0 18px 50px -28px rgba(0,0,0,.7);
+    --inset:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  [data-theme="phosphor"]{
+    --ink:#0B0A07; --ink-2:#100E09; --panel:#1A160E; --panel-2:#201A11;
+    --paper:#F1EDE2; --muted:#B7AF9E; --muted-2:#928A78;
+    --line:rgba(241,237,226,.09); --line-strong:rgba(241,237,226,.17);
+    --accent:#FFC24B; --accent-rgb:255,194,75; --accent-text:#1A1300;
+    --accent-2-rgb:255,159,69;
+    --up:#5FD3A0; --up-rgb:95,211,160; --down:#F2666C; --down-rgb:242,102,108;
+    --nav-bg:rgba(11,10,7,.74);
+    --tint:rgba(255,255,255,.02); --tint-2:rgba(255,255,255,.016);
+    --grid:rgba(241,237,226,.06); --ring-track:rgba(241,237,226,.1);
+    --shadow:0 40px 90px -40px rgba(0,0,0,.82); --shadow-sm:0 18px 50px -28px rgba(0,0,0,.72);
+    --inset:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  [data-theme="ivory"]{
+    --ink:#F4F1EA; --ink-2:#FAF8F3; --panel:#FFFFFF; --panel-2:#FCFBF7;
+    --paper:#181A1F; --muted:#4B5057; --muted-2:#6E747D;
+    --line:rgba(24,26,31,.10); --line-strong:rgba(24,26,31,.17);
+    --accent:#0E7C66; --accent-rgb:14,124,102; --accent-text:#FFFFFF;
+    --accent-2-rgb:194,65,12;
+    --up:#0E9F6E; --up-rgb:14,159,110; --down:#DE3B40; --down-rgb:222,59,64;
+    --nav-bg:rgba(244,241,234,.82);
+    --tint:rgba(24,26,31,.025); --tint-2:rgba(24,26,31,.02);
+    --grid:rgba(24,26,31,.07); --ring-track:rgba(24,26,31,.12);
+    --shadow:0 30px 70px -34px rgba(30,40,60,.30); --shadow-sm:0 16px 44px -26px rgba(30,40,60,.24);
+    --inset:inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  :root{--r:14px}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink); color:var(--paper);
+    font-family:"Instrument Sans",system-ui,sans-serif;
+    font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden; transition:background .4s ease, color .4s ease;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(900px 500px at 78% -8%, rgba(var(--accent-rgb),.12), transparent 60%),
+      radial-gradient(700px 500px at 0% 12%, rgba(var(--accent-2-rgb),.06), transparent 55%);
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .num{font-variant-numeric:tabular-nums}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--accent);color:var(--accent-text)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+  .eyebrow{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--accent);font-weight:500}
+  h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;line-height:1.02;letter-spacing:-.02em}
+
+  /* ===== NAV ===== */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+    background:var(--nav-bg);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:28px;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;
+    font-size:20px;letter-spacing:-.01em;color:var(--paper)}
+  .brand svg circle,.brand svg path{stroke:var(--accent)}
+  .nav .links{display:flex;gap:26px;margin-left:14px}
+  .nav .links a{color:var(--muted);font-size:15px;font-weight:500;transition:color .18s}
+  .nav .links a:hover{color:var(--paper)}
+  .nav .right{margin-left:auto;display:flex;align-items:center;gap:18px}
+  .nav .login{color:var(--muted);font-size:15px;font-weight:500}
+  .nav .login:hover{color:var(--paper)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:"Instrument Sans";font-weight:600;
+    font-size:15px;padding:10px 18px;border-radius:10px;border:1px solid transparent;cursor:pointer;
+    transition:transform .12s ease, background .18s, box-shadow .18s, border-color .18s, color .18s}
+  .btn-amber{background:var(--accent);color:var(--accent-text);box-shadow:0 0 0 0 rgba(var(--accent-rgb),.4)}
+  .btn-amber:hover{transform:translateY(-1px);box-shadow:0 8px 28px -8px rgba(var(--accent-rgb),.55)}
+  .btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--paper)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-lg{padding:14px 24px;font-size:16px;border-radius:12px}
+  .menu-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--line-strong);
+    color:var(--paper);width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:18px}
+
+  /* ===== HERO ===== */
+  .hero{padding:74px 0 56px}
+  .hero-grid{display:grid;grid-template-columns:1.04fr 1fr;gap:54px;align-items:center}
+  .tag{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line-strong);
+    border-radius:999px;padding:6px 13px 6px 10px;font-size:13px;color:var(--muted);margin-bottom:26px}
+  .tag .dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 10px var(--up)}
+  h1.title{font-size:clamp(40px,6vw,68px);font-weight:800}
+  h1.title .em{color:var(--accent);font-style:normal}
+  .lede{color:var(--muted);font-size:19px;max-width:33ch;margin:24px 0 32px}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .hero-note{margin-top:20px;font-size:13.5px;color:var(--muted-2);display:flex;gap:18px;flex-wrap:wrap}
+  .hero-note span{display:flex;align-items:center;gap:7px}
+  .hero-note .ck{color:var(--accent)}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease, transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ===== TERMINAL ===== */
+  .term{background:linear-gradient(180deg,var(--panel),var(--ink-2));border:1px solid var(--line-strong);
+    border-radius:16px;overflow:hidden;box-shadow:var(--shadow), var(--inset)}
+  .term-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--tint)}
+  .term-bar .d{width:11px;height:11px;border-radius:50%;background:var(--line-strong)}
+  .term-bar .ttl{margin-left:10px;font-family:"JetBrains Mono";font-size:12px;color:var(--muted-2)}
+  .term-bar .live{margin-left:auto;font-family:"JetBrains Mono";font-size:11px;color:var(--up);display:flex;align-items:center;gap:6px}
+  .term-bar .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .term-body{padding:18px 18px 20px;font-family:"JetBrains Mono";font-size:13.5px;line-height:1.85;min-height:330px}
+  .prompt-line{color:var(--paper)}
+  .prompt-line .cue{color:var(--accent);margin-right:8px}
+  #typed{color:var(--paper)}
+  .caret{display:inline-block;width:8px;height:1.05em;background:var(--accent);vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .log{margin-top:4px}
+  .log .row{opacity:0;transform:translateY(4px);transition:opacity .25s, transform .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log .row.show{opacity:1;transform:none}
+  .log .ok{color:var(--up)}
+  .log .k{color:var(--muted);display:inline-block;min-width:96px}
+  .log .v{color:var(--paper)}
+  .log .run{color:var(--accent)}
+  .result{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:14px;background:var(--line);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden;opacity:0;transform:translateY(8px);transition:opacity .4s, transform .4s}
+  .result.show{opacity:1;transform:none}
+  .result .cell{background:var(--ink-2);padding:11px 12px}
+  .result .cell .lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
+  .result .cell .big{font-size:18px;font-weight:700;margin-top:3px}
+  .pos{color:var(--up)} .neg{color:var(--down)}
+  .term-foot{font-size:11px;color:var(--muted-2);padding:0 18px 16px;font-family:"JetBrains Mono"}
+
+  /* ===== VENUES ===== */
+  .venues{padding:30px 0 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .venues .cap{text-align:center;font-family:"JetBrains Mono";font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);margin-bottom:18px}
+  .marquee{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .track{display:flex;gap:56px;width:max-content;animation:scroll 26s linear infinite}
+  .track .v{font-family:"Bricolage Grotesque";font-weight:700;font-size:21px;color:var(--muted);opacity:.92;white-space:nowrap;letter-spacing:-.01em}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* ===== SECTIONS ===== */
+  section.block{padding:96px 0}
+  .sec-head{max-width:620px;margin-bottom:52px}
+  .sec-head h2{font-size:clamp(30px,4.4vw,46px);margin-top:14px}
+  .sec-head p{color:var(--muted);margin-top:16px;font-size:18px}
+
+  /* ===== STEPS ===== */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .step{border:1px solid var(--line);border-radius:var(--r);padding:26px 24px 28px;
+    background:linear-gradient(180deg,var(--tint),transparent);position:relative;transition:border-color .25s, transform .25s}
+  .step:hover{border-color:var(--line-strong);transform:translateY(-3px)}
+  .step .no{font-family:"JetBrains Mono";font-size:12px;color:var(--accent);letter-spacing:.1em}
+  .step h3{font-size:22px;margin:16px 0 10px}
+  .step p{color:var(--muted);font-size:15.5px}
+  .step .ico{width:42px;height:42px;border:1px solid var(--line-strong);border-radius:11px;display:grid;place-items:center;margin-top:20px;color:var(--accent)}
+
+  /* ===== TEMPLATES ===== */
+  .tpl{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .tcard{border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px;
+    background:linear-gradient(180deg,var(--tint-2),transparent);display:flex;flex-direction:column;gap:13px;
+    transition:border-color .25s, transform .25s}
+  .tcard:hover{border-color:var(--line-strong);transform:translateY(-3px)}
+  .tcard .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .tcard .cat{font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--accent);background:rgba(var(--accent-rgb),.13);padding:4px 9px;border-radius:6px}
+  .tcard .tf{font-family:"JetBrains Mono";font-size:11px;color:var(--muted-2);white-space:nowrap}
+  .tcard h3{font-size:18.5px;line-height:1.18}
+  .tcard .desc{color:var(--muted);font-size:14.5px;flex:1}
+  .tcard .spark{height:38px;width:100%}
+  .tcard .spark path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tcard .stats{display:flex;border-top:1px solid var(--line);padding-top:13px}
+  .tcard .stat{flex:1}
+  .tcard .stat .l{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+  .tcard .stat .v{font-family:"JetBrains Mono";font-size:14px;font-weight:700;margin-top:3px}
+  .tcard .use{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;font-size:14.5px;transition:gap .18s}
+  .tcard .use:hover{gap:10px}
+  .tpl-note{margin-top:24px;font-family:"JetBrains Mono";font-size:11.5px;color:var(--muted-2)}
+
+  /* ===== DASHBOARD ===== */
+  .dash{border:1px solid var(--line-strong);border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,var(--panel),var(--ink-2));box-shadow:var(--shadow)}
+  .dash-top{display:flex;align-items:center;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .badge{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:15px}
+  .dash-top .sname{font-weight:600}
+  .dash-top .sub{font-family:"JetBrains Mono";font-size:12px;color:var(--muted-2)}
+  .score{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .score .ring{width:54px;height:54px}
+  .score .ring .track{stroke:var(--ring-track)}
+  .score .ring .arc{stroke:var(--accent)}
+  .score .meta .l{font-size:11px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.12em}
+  .score .meta .s{font-family:"Bricolage Grotesque";font-weight:800;font-size:22px;line-height:1}
+  .dash-body{display:grid;grid-template-columns:1.5fr 1fr;gap:0}
+  .dash-left{padding:24px 22px;border-right:1px solid var(--line)}
+  .chartwrap{position:relative}
+  .chartwrap .yax{font-family:"JetBrains Mono";font-size:10px;fill:var(--muted-2)}
+  .grid line{stroke:var(--grid)}
+  .equity-path{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.4))}
+  .bh-path{fill:none;stroke:var(--muted-2);stroke-width:1.6;stroke-dasharray:4 4;opacity:.7}
+  #ag .s0{stop-color:rgba(var(--accent-rgb),.28)}
+  #ag .s1{stop-color:rgba(var(--accent-rgb),0)}
+  .area{fill:url(#ag)}
+  .legend{display:flex;gap:18px;margin-top:14px;font-family:"JetBrains Mono";font-size:11.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:7px}
+  .legend .li-accent{background:var(--accent)} .legend .li-muted{background:var(--muted-2)}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}
+  .metrics .m{background:var(--ink-2);padding:16px 16px 14px}
+  .metrics .m .l{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+  .metrics .m .v{font-family:"Bricolage Grotesque";font-weight:700;font-size:21px;margin-top:5px}
+  .tabs{display:flex;gap:4px;padding:14px 22px 0;flex-wrap:wrap}
+  .tabs .t{font-family:"JetBrains Mono";font-size:12px;color:var(--muted-2);padding:7px 12px;border-radius:8px}
+  .tabs .t.on{background:rgba(var(--accent-rgb),.13);color:var(--accent)}
+  .trades{width:100%;border-collapse:collapse;font-size:13.5px}
+  .trades th{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);text-align:right;padding:10px 16px;font-weight:500;border-bottom:1px solid var(--line)}
+  .trades th:first-child{text-align:left}
+  .trades td{padding:11px 16px;text-align:right;border-bottom:1px solid var(--line);font-family:"JetBrains Mono";font-size:12.5px}
+  .trades td:first-child{text-align:left;color:var(--paper);font-family:"Instrument Sans";font-weight:500}
+  .trades tr:last-child td{border-bottom:none}
+  .pill{font-family:"JetBrains Mono";font-size:10.5px;padding:2px 7px;border-radius:5px}
+  .pill.long{background:rgba(var(--up-rgb),.14);color:var(--up)}
+  .pill.short{background:rgba(var(--down-rgb),.14);color:var(--down)}
+
+  /* ===== FEATURES ===== */
+  .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .fcard{border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;background:linear-gradient(180deg,var(--tint-2),transparent);transition:border-color .25s,transform .25s}
+  .fcard:hover{border-color:var(--line-strong);transform:translateY(-3px)}
+  .fcard .ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.12);color:var(--accent);margin-bottom:18px}
+  .fcard h3{font-size:19px;margin-bottom:9px}
+  .fcard p{color:var(--muted);font-size:15px}
+
+  /* ===== CONNECT & BUILD ===== */
+  .connect-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:28px;align-items:start}
+  .opts{display:flex;flex-direction:column;gap:12px}
+  .opt{text-align:left;width:100%;background:linear-gradient(180deg,var(--tint-2),transparent);
+    border:1px solid var(--line);border-radius:var(--r);padding:17px 18px;cursor:pointer;display:flex;gap:14px;
+    align-items:flex-start;transition:border-color .2s, background .2s;color:inherit;font-family:inherit}
+  .opt:hover{border-color:var(--line-strong)}
+  .opt[aria-selected="true"]{border-color:var(--accent);background:rgba(var(--accent-rgb),.06)}
+  .opt .oico{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.12);color:var(--accent)}
+  .opt h3{font-size:17px;margin-bottom:5px}
+  .opt p{color:var(--muted);font-size:14px;line-height:1.5}
+  .codepanel{background:linear-gradient(180deg,var(--panel),var(--ink-2));border:1px solid var(--line-strong);
+    border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm), var(--inset)}
+  .codepanel .cbar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--tint)}
+  .codepanel .cbar .d{width:11px;height:11px;border-radius:50%;background:var(--line-strong)}
+  .codepanel .cbar .fname{margin-left:8px;font-family:"JetBrains Mono";font-size:12px;color:var(--muted-2)}
+  .codepanel .copy-btn{margin-left:auto;font-family:"JetBrains Mono";font-size:11px;color:var(--muted);
+    border:1px solid var(--line-strong);background:none;border-radius:7px;padding:5px 10px;cursor:pointer;transition:color .18s,border-color .18s}
+  .codepanel .copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+  .codepanel pre{display:none;margin:0;padding:18px 18px 20px;overflow-x:auto;font-family:"JetBrains Mono";font-size:13px;line-height:1.75;color:var(--paper)}
+  .codepanel pre.on{display:block}
+  .codepanel .cm{color:var(--muted-2)} .codepanel .kw{color:var(--accent)} .codepanel .st{color:var(--up)}
+  .connect-foot{margin-top:22px;display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+  .connect-foot span{display:flex;align-items:center;gap:8px}
+  .connect-foot .ck{color:var(--accent)}
+
+  /* ===== EDGE ===== */
+  .edge{border:1px solid var(--line-strong);border-radius:20px;padding:54px 48px;
+    background:radial-gradient(700px 320px at 80% 0%,rgba(var(--accent-rgb),.12),transparent 60%),linear-gradient(180deg,var(--panel),var(--ink-2));text-align:center}
+  .edge h2{font-size:clamp(28px,4vw,42px);max-width:18ch;margin:0 auto 16px}
+  .edge p{color:var(--muted);max-width:46ch;margin:0 auto 30px;font-size:18px}
+  .edge .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+  /* ===== FAQ ===== */
+  .faq{max-width:820px;margin:0 auto}
+  .qa{border-bottom:1px solid var(--line)}
+  .qa button{width:100%;background:none;border:none;color:var(--paper);cursor:pointer;text-align:left;
+    display:flex;justify-content:space-between;gap:20px;align-items:center;padding:24px 4px;font-family:"Instrument Sans";font-size:18.5px;font-weight:600}
+  .qa .sign{color:var(--accent);font-family:"JetBrains Mono";font-size:22px;flex:none;transition:transform .25s}
+  .qa.open .sign{transform:rotate(45deg)}
+  .qa .a{max-height:0;overflow:hidden;transition:max-height .32s ease;color:var(--muted);font-size:16px}
+  .qa .a p{padding:0 4px 24px;max-width:68ch}
+
+  /* ===== FOOTER ===== */
+  footer{border-top:1px solid var(--line);padding:64px 0 40px;margin-top:40px}
+  .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px}
+  .foot-grid h4{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);margin-bottom:16px;font-weight:500}
+  .foot-grid a{display:block;color:var(--muted);font-size:15px;margin-bottom:11px;transition:color .18s}
+  .foot-grid a:hover{color:var(--paper)}
+  .foot-brand p{color:var(--muted);font-size:15px;margin:16px 0 0;max-width:30ch}
+  .disclaim{border-top:1px solid var(--line);margin-top:44px;padding-top:28px;color:var(--muted-2);font-size:12.5px;line-height:1.7;max-width:80ch}
+  .copy{margin-top:22px;color:var(--muted-2);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  /* ===== THEME SWITCH ===== */
+  .theme-switch{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;align-items:center;gap:9px;
+    background:var(--nav-bg);backdrop-filter:blur(12px);border:1px solid var(--line-strong);
+    padding:9px 11px;border-radius:999px;box-shadow:var(--shadow-sm)}
+  .theme-switch .tlabel{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);margin-right:2px}
+  .theme-switch button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:transform .15s, border-color .15s}
+  .theme-switch button:hover{transform:scale(1.14)}
+  .theme-switch button[aria-pressed="true"]{border-color:var(--paper)}
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:920px){
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .lede{max-width:46ch}
+    .steps{grid-template-columns:1fr}
+    .dash-body{grid-template-columns:1fr}
+    .dash-left{border-right:none;border-bottom:1px solid var(--line)}
+    .feat{grid-template-columns:1fr 1fr}
+    .tpl{grid-template-columns:1fr 1fr}
+    .connect-grid{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:680px){
+    body{font-size:16px}
+    .nav .links,.nav .login{display:none}
+    .menu-toggle{display:block}
+    .nav .right .btn-amber{display:none}
+    .feat{grid-template-columns:1fr}
+    .tpl{grid-template-columns:1fr}
+    .result{grid-template-columns:repeat(2,1fr)}
+    .metrics{grid-template-columns:1fr 1fr}
+    .edge{padding:38px 24px}
+    section.block{padding:68px 0}
+    .foot-grid{grid-template-columns:1fr 1fr;gap:28px}
+    .theme-switch .tlabel{display:none}
+    .theme-switch{right:12px;bottom:12px;padding:8px 9px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+
+
+/* ============ APP STYLES ============ */
+
+
+  /* ===== THEME TOKENS ===== */
+  :root, [data-theme="aurora"]{
+    --ink:#0A0B14; --ink-2:#0D0F1C; --panel:#14172A; --panel-2:#181C33;
+    --paper:#ECECF5; --muted:#ACAEC6; --muted-2:#8587A6;
+    --line:rgba(236,236,245,.09); --line-strong:rgba(236,236,245,.16);
+    --accent:#8B8CFF; --accent-rgb:139,140,255; --accent-text:#0B0B1A; --accent-2-rgb:198,107,255;
+    --up:#4ADE9E; --up-rgb:74,222,158; --down:#FB6F84; --down-rgb:251,111,132;
+    --nav-bg:rgba(10,11,20,.82); --tint:rgba(255,255,255,.02); --tint-2:rgba(255,255,255,.015);
+    --grid:rgba(236,236,245,.06); --ring-track:rgba(236,236,245,.1);
+    --shadow:0 40px 90px -40px rgba(0,0,0,.8); --shadow-sm:0 18px 50px -28px rgba(0,0,0,.7);
+    --inset:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  [data-theme="tide"]{
+    --ink:#08100F; --ink-2:#0A1514; --panel:#0F1C1B; --panel-2:#122321;
+    --paper:#E7F0EE; --muted:#A2B3AE; --muted-2:#798C87;
+    --line:rgba(231,240,238,.09); --line-strong:rgba(231,240,238,.16);
+    --accent:#2DD4DE; --accent-rgb:45,212,222; --accent-text:#03191B; --accent-2-rgb:61,220,151;
+    --up:#46C28B; --up-rgb:70,194,139; --down:#F0565C; --down-rgb:240,86,92;
+    --nav-bg:rgba(8,16,15,.84); --tint:rgba(255,255,255,.02); --tint-2:rgba(255,255,255,.015);
+    --grid:rgba(231,240,238,.06); --ring-track:rgba(231,240,238,.1);
+    --shadow:0 40px 90px -40px rgba(0,0,0,.8); --shadow-sm:0 18px 50px -28px rgba(0,0,0,.7);
+    --inset:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  [data-theme="phosphor"]{
+    --ink:#0B0A07; --ink-2:#100E09; --panel:#1A160E; --panel-2:#201A11;
+    --paper:#F1EDE2; --muted:#B7AF9E; --muted-2:#928A78;
+    --line:rgba(241,237,226,.09); --line-strong:rgba(241,237,226,.17);
+    --accent:#FFC24B; --accent-rgb:255,194,75; --accent-text:#1A1300; --accent-2-rgb:255,159,69;
+    --up:#5FD3A0; --up-rgb:95,211,160; --down:#F2666C; --down-rgb:242,102,108;
+    --nav-bg:rgba(11,10,7,.84); --tint:rgba(255,255,255,.022); --tint-2:rgba(255,255,255,.016);
+    --grid:rgba(241,237,226,.06); --ring-track:rgba(241,237,226,.1);
+    --shadow:0 40px 90px -40px rgba(0,0,0,.82); --shadow-sm:0 18px 50px -28px rgba(0,0,0,.72);
+    --inset:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  [data-theme="ivory"]{
+    --ink:#F4F1EA; --ink-2:#FAF8F3; --panel:#FFFFFF; --panel-2:#FCFBF7;
+    --paper:#181A1F; --muted:#4B5057; --muted-2:#6E747D;
+    --line:rgba(24,26,31,.10); --line-strong:rgba(24,26,31,.17);
+    --accent:#0E7C66; --accent-rgb:14,124,102; --accent-text:#FFFFFF; --accent-2-rgb:194,65,12;
+    --up:#0E9F6E; --up-rgb:14,159,110; --down:#DE3B40; --down-rgb:222,59,64;
+    --nav-bg:rgba(244,241,234,.9); --tint:rgba(24,26,31,.025); --tint-2:rgba(24,26,31,.02);
+    --grid:rgba(24,26,31,.07); --ring-track:rgba(24,26,31,.12);
+    --shadow:0 30px 70px -34px rgba(30,40,60,.30); --shadow-sm:0 16px 44px -26px rgba(30,40,60,.24);
+    --inset:inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  :root{--r:14px; --sb:248px; --tb:64px}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--ink);color:var(--paper);font-family:"Instrument Sans",system-ui,sans-serif;
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  h1,h2,h3,h4{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;letter-spacing:-.02em;font-weight:700}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--accent);color:var(--accent-text)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  .pos{color:var(--up)} .neg{color:var(--down)}
+  .accent{color:var(--accent)}
+  .brandmark svg circle,.brandmark svg path{stroke:var(--accent)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:"Instrument Sans";
+    font-weight:600;font-size:14px;padding:10px 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;
+    transition:transform .12s, box-shadow .18s, background .18s, border-color .18s, color .18s}
+  .btn-accent{background:var(--accent);color:var(--accent-text)}
+  .btn-accent:hover{transform:translateY(-1px);box-shadow:0 8px 24px -8px rgba(var(--accent-rgb),.6)}
+  .btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--paper)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-sm{padding:7px 12px;font-size:13px;border-radius:8px}
+  .btn-block{width:100%}
+
+  .pill{font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:.04em;padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-weight:500}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%}
+  .pill.live{background:rgba(var(--up-rgb),.14);color:var(--up)} .pill.live::before{background:var(--up);box-shadow:0 0 8px var(--up)}
+  .pill.paper{background:rgba(var(--accent-rgb),.14);color:var(--accent)} .pill.paper::before{background:var(--accent)}
+  .pill.stopped{background:var(--tint);color:var(--muted-2)} .pill.stopped::before{background:var(--muted-2)}
+
+  /* ===== AUTH ===== */
+  .auth{min-height:100%;display:grid;grid-template-columns:1.05fr .95fr}
+  .auth-brand{position:relative;overflow:hidden;padding:48px;display:flex;flex-direction:column;justify-content:space-between;
+    background:radial-gradient(900px 500px at 20% 0%,rgba(var(--accent-rgb),.18),transparent 60%),
+      radial-gradient(700px 600px at 100% 100%,rgba(var(--accent-2-rgb),.12),transparent 55%),
+      linear-gradient(160deg,var(--panel),var(--ink-2));border-right:1px solid var(--line)}
+  .auth-brand .brandmark{display:flex;align-items:center;gap:11px;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px}
+  .auth-hero h1{font-size:clamp(30px,3.6vw,46px);font-weight:800;max-width:14ch}
+  .auth-hero p{color:var(--muted);font-size:17px;margin-top:16px;max-width:34ch}
+  .auth-card-mini{margin-top:30px;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,var(--panel-2),var(--ink-2));box-shadow:var(--shadow-sm);max-width:420px}
+  .acm-bar{display:flex;gap:7px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--tint)}
+  .acm-bar .d{width:9px;height:9px;border-radius:50%;background:var(--line-strong)}
+  .acm-bar .t{margin-left:8px;font-family:"JetBrains Mono";font-size:11px;color:var(--muted-2)}
+  .acm-body{padding:16px}
+  .acm-row{display:flex;justify-content:space-between;font-family:"JetBrains Mono";font-size:12px;padding:6px 0;color:var(--muted)}
+  .acm-row b{color:var(--paper);font-weight:700}
+  .auth-quote{color:var(--muted-2);font-size:13px;font-family:"JetBrains Mono"}
+  .auth-form-wrap{display:flex;align-items:center;justify-content:center;padding:40px}
+  .auth-form{width:100%;max-width:380px}
+  .auth-tabs{display:flex;gap:4px;background:var(--tint);border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:26px}
+  .auth-tabs button{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:14px;padding:9px;border-radius:8px;cursor:pointer;transition:all .18s}
+  .auth-tabs button.on{background:var(--panel-2);color:var(--paper);box-shadow:var(--shadow-sm)}
+  .auth-form h2{font-size:24px;margin-bottom:6px}
+  .auth-form .sub{color:var(--muted);margin-bottom:24px;font-size:14.5px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .field input{width:100%;background:var(--ink-2);border:1px solid var(--line-strong);border-radius:10px;
+    padding:11px 13px;color:var(--paper);font-family:inherit;font-size:14.5px;transition:border-color .18s}
+  .field input:focus{outline:none;border-color:var(--accent)}
+  .auth-row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 20px;font-size:13px}
+  .auth-row a{color:var(--accent)}
+  .check{display:flex;align-items:center;gap:7px;color:var(--muted);cursor:pointer}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted-2);font-size:12px;margin:20px 0}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .sso{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sso button{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink-2);border:1px solid var(--line-strong);
+    color:var(--paper);border-radius:10px;padding:10px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:500;transition:border-color .18s}
+  .sso button:hover{border-color:var(--accent)}
+  .auth-foot{text-align:center;margin-top:24px;font-size:13px;color:var(--muted-2)}
+  .demo-note{margin-top:14px;text-align:center;font-family:"JetBrains Mono";font-size:11px;color:var(--muted-2)}
+
+  /* ===== APP SHELL ===== */
+  .app{min-height:100%;display:grid;grid-template-columns:var(--sb) 1fr}
+  .sidebar{border-right:1px solid var(--line);background:var(--ink-2);display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;padding:18px 14px}
+  .sb-brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:19px;padding:6px 8px 18px}
+  .sb-nav{display:flex;flex-direction:column;gap:3px;flex:1}
+  .sb-sec{font-family:"JetBrains Mono";font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);padding:14px 10px 6px}
+  .navitem{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;color:var(--muted);
+    cursor:pointer;font-weight:500;font-size:14px;border:none;background:none;width:100%;text-align:left;font-family:inherit;transition:all .16s}
+  .navitem svg{width:18px;height:18px;flex:none}
+  .navitem:hover{background:var(--tint);color:var(--paper)}
+  .navitem.on{background:rgba(var(--accent-rgb),.13);color:var(--accent)}
+  .navitem .badge{margin-left:auto;font-family:"JetBrains Mono";font-size:10px;background:rgba(var(--accent-rgb),.16);color:var(--accent);padding:1px 7px;border-radius:999px}
+  .sb-foot{border-top:1px solid var(--line);padding-top:12px}
+  .acct{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer;transition:background .16s;position:relative}
+  .acct:hover{background:var(--tint)}
+  .avatar{width:34px;height:34px;border-radius:9px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:14px;flex:none}
+  .acct .nm{font-size:13.5px;font-weight:600;line-height:1.2}
+  .acct .em{font-size:11.5px;color:var(--muted-2)}
+  .acct-menu{position:absolute;bottom:54px;left:0;right:0;background:var(--panel-2);border:1px solid var(--line-strong);
+    border-radius:11px;box-shadow:var(--shadow);padding:6px;display:none;z-index:20}
+  .acct-menu.open{display:block}
+  .acct-menu button{display:flex;align-items:center;gap:9px;width:100%;background:none;border:none;color:var(--paper);
+    font-family:inherit;font-size:13.5px;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}
+  .acct-menu button:hover{background:var(--tint)}
+
+  .main{min-width:0;display:flex;flex-direction:column}
+  .topbar{height:var(--tb);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 24px;
+    position:sticky;top:0;background:var(--nav-bg);backdrop-filter:blur(12px);z-index:15}
+  .topbar .vtitle{font-family:"Bricolage Grotesque";font-weight:700;font-size:19px}
+  .topbar .search{margin-left:14px;flex:1;max-width:340px;display:flex;align-items:center;gap:9px;background:var(--ink-2);
+    border:1px solid var(--line-strong);border-radius:10px;padding:8px 12px;color:var(--muted-2)}
+  .topbar .search input{background:none;border:none;color:var(--paper);font-family:inherit;font-size:13.5px;width:100%}
+  .topbar .search input:focus{outline:none}
+  .topbar .tb-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line-strong);background:none;color:var(--muted);
+    display:grid;place-items:center;cursor:pointer;transition:all .16s;position:relative}
+  .iconbtn:hover{color:var(--accent);border-color:var(--accent)}
+  .iconbtn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .menu-toggle{display:none}
+
+  .content{padding:28px 24px 60px;max-width:1180px;width:100%}
+  .view{display:none;animation:fade .35s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+  .page-head h1{font-size:30px}
+  .page-head p{color:var(--muted);margin-top:6px;font-size:15px}
+
+  /* cards / grid */
+  .card{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--tint-2),transparent)}
+  .card.solid{background:linear-gradient(180deg,var(--panel),var(--ink-2));border-color:var(--line-strong);box-shadow:var(--shadow-sm)}
+  .pad{padding:20px}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+  .stat{padding:18px 18px 16px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--tint-2),transparent)}
+  .stat .l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+  .stat .v{font-family:"Bricolage Grotesque";font-weight:800;font-size:27px;margin-top:8px}
+  .stat .d{font-family:"JetBrains Mono";font-size:12px;margin-top:6px}
+  .cols{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .sec-title h3{font-size:17px} .sec-title a{font-size:13px;color:var(--accent);cursor:pointer}
+
+  .chips{display:flex;gap:6px}
+  .chip{font-family:"JetBrains Mono";font-size:11px;color:var(--muted-2);background:var(--tint);border:1px solid var(--line);
+    padding:6px 11px;border-radius:8px;cursor:pointer;transition:all .16s}
+  .chip.on{background:rgba(var(--accent-rgb),.13);color:var(--accent);border-color:transparent}
+
+  /* chart */
+  .chart svg{width:100%;height:auto;display:block}
+  .grid line{stroke:var(--grid)}
+  .eq{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.4))}
+  #aw .s0{stop-color:rgba(var(--accent-rgb),.26)} #aw .s1{stop-color:rgba(var(--accent-rgb),0)}
+  #bw .s0{stop-color:rgba(var(--accent-rgb),.26)} #bw .s1{stop-color:rgba(var(--accent-rgb),0)}
+  #pw .s0{stop-color:rgba(var(--accent-rgb),.26)} #pw .s1{stop-color:rgba(var(--accent-rgb),0)}
+  .yax{font-family:"JetBrains Mono";font-size:10px;fill:var(--muted-2)}
+
+  /* mini strategy rows */
+  .mini{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .mini:last-child{border-bottom:none}
+  .mini .mname{font-weight:600;font-size:14px}
+  .mini .msub{font-family:"JetBrains Mono";font-size:11px;color:var(--muted-2)}
+  .mini .spark{width:70px;height:26px;flex:none}
+  .mini .spark path{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .mini .mpnl{margin-left:auto;text-align:right;font-family:"JetBrains Mono";font-size:13px;font-weight:700}
+
+  /* ===== PORTFOLIO ===== */
+  .donut-wrap{position:relative;width:180px;height:180px;margin:6px auto 18px}
+  .donut{width:180px;height:180px}
+  .donut .bg{stroke:var(--ring-track)}
+  .donut .seg{fill:none;stroke-width:15}
+  .seg.s1{stroke:rgba(var(--accent-rgb),1)} .seg.s2{stroke:rgba(var(--accent-rgb),.66)}
+  .seg.s3{stroke:rgba(var(--accent-rgb),.42)} .seg.s4{stroke:rgba(var(--accent-rgb),.24)}
+  .donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .donut-c .v{font-family:"Bricolage Grotesque";font-weight:800;font-size:24px;line-height:1}
+  .donut-c .l{font-size:10px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+  .leg{display:flex;flex-direction:column;gap:11px}
+  .legrow{display:flex;align-items:center;gap:10px;font-size:13.5px}
+  .legrow .sw{width:11px;height:11px;border-radius:3px;flex:none}
+  .sw.s1{background:rgba(var(--accent-rgb),1)} .sw.s2{background:rgba(var(--accent-rgb),.66)}
+  .sw.s3{background:rgba(var(--accent-rgb),.42)} .sw.s4{background:rgba(var(--accent-rgb),.24)}
+  .legrow .lp{margin-left:auto;font-family:"JetBrains Mono";color:var(--muted)}
+  .wbar{display:inline-block;vertical-align:middle;width:54px;height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-right:8px}
+  .wbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .9s ease}
+  .bd{display:flex;flex-direction:column;gap:16px}
+  .bdrow .top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px}
+  .bdrow .top b{font-family:"JetBrains Mono"}
+  .bdrow .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bdrow .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .9s ease}
+  .metrics2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .metrics2 .m{background:var(--ink-2);padding:14px 16px}
+  .metrics2 .m .l{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+  .metrics2 .m .v{font-family:"Bricolage Grotesque";font-weight:700;font-size:18px;margin-top:4px}
+  .tscroll{overflow-x:auto}
+  .legendrow{display:flex;gap:18px;margin-top:12px;font-family:"JetBrains Mono";font-size:11.5px;color:var(--muted)}
+  .legendrow i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:7px}
+
+  /* ===== STRATEGY DETAIL / FLOW ===== */
+  .flow{display:flex;align-items:stretch;overflow-x:auto;padding-bottom:4px}
+  .flow .node{flex:1;min-width:150px;border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:linear-gradient(180deg,var(--tint-2),transparent)}
+  .flow .node.hl{border-color:var(--accent);background:rgba(var(--accent-rgb),.07)}
+  .flow .node .l{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+  .flow .node .v{font-family:"Bricolage Grotesque";font-weight:800;font-size:17px;margin-top:6px;line-height:1.1}
+  .flow .node .s{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .flow .arr{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6px;flex:none;color:var(--accent)}
+  .flow .arr .lab{font-size:8.5px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;white-space:nowrap}
+  .spec{display:flex;flex-direction:column}
+  .specrow{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .specrow:last-child{border-bottom:none}
+  .specrow .sk{font-family:"JetBrains Mono";font-size:10.5px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.06em;min-width:84px;flex:none;padding-top:3px}
+  .specrow .sv{color:var(--paper)}
+  .strat-link{color:var(--accent);cursor:pointer}
+  .strat-link:hover{text-decoration:underline}
+  .backlink{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13.5px;cursor:pointer;margin-bottom:14px}
+  .backlink:hover{color:var(--accent)}
+  @media(max-width:760px){
+    .flow{flex-direction:column}
+    .flow .arr{padding:9px 0}
+    .flow .arr .lab{display:none}
+    .flow .arr svg{transform:rotate(90deg)}
+  }
+
+  /* feed */
+  .feed-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .feed-item:last-child{border-bottom:none}
+  .feed-item .fi{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;background:var(--tint);color:var(--muted)}
+  .feed-item .ft{font-family:"JetBrains Mono";font-size:11px;color:var(--muted-2);margin-left:auto;white-space:nowrap}
+
+  /* table */
+  .tbl{width:100%;border-collapse:collapse}
+  .tbl th{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);
+    text-align:right;padding:12px 14px;font-weight:500;border-bottom:1px solid var(--line)}
+  .tbl th:first-child{text-align:left}
+  .tbl td{padding:13px 14px;text-align:right;border-bottom:1px solid var(--line);font-family:"JetBrains Mono";font-size:13px}
+  .tbl td:first-child{text-align:left;font-family:"Instrument Sans"}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tr.clq:hover td{background:var(--tint);cursor:pointer}
+  .tname{font-weight:600;font-size:14px} .tsub{font-family:"JetBrains Mono";font-size:11px;color:var(--muted-2)}
+  .rowact{display:inline-flex;gap:6px;justify-content:flex-end}
+
+  /* builder */
+  .build-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:start}
+  .build textarea{width:100%;min-height:120px;background:var(--ink-2);border:1px solid var(--line-strong);border-radius:11px;
+    padding:14px;color:var(--paper);font-family:"Instrument Sans";font-size:15px;line-height:1.55;resize:vertical}
+  .build textarea:focus{outline:none;border-color:var(--accent)}
+  .params{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  .param .l{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+  .param .l b{color:var(--accent);font-family:"JetBrains Mono"}
+  input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:99px;background:var(--line-strong);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--ink-2)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--ink-2)}
+  .term{background:linear-gradient(180deg,var(--panel),var(--ink-2));border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm),var(--inset)}
+  .term-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--tint)}
+  .term-bar .d{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}
+  .term-bar .t{margin-left:7px;font-family:"JetBrains Mono";font-size:11.5px;color:var(--muted-2)}
+  .term-bar .live{margin-left:auto;font-family:"JetBrains Mono";font-size:10.5px;color:var(--up);display:none;align-items:center;gap:6px}
+  .term-bar .live.show{display:flex}
+  .term-bar .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--up);box-shadow:0 0 8px var(--up);animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .term-body{padding:16px;font-family:"JetBrains Mono";font-size:12.5px;line-height:1.85;min-height:230px}
+  .empty{color:var(--muted-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:230px;text-align:center}
+  .blog .row{opacity:0;transform:translateY(3px);transition:.25s}
+  .blog .row.show{opacity:1;transform:none}
+  .blog .ok{color:var(--up)} .blog .k{color:var(--muted);display:inline-block;min-width:88px} .blog .run{color:var(--accent)}
+  .bresult{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:14px;background:var(--line);border:1px solid var(--line);
+    border-radius:10px;overflow:hidden;opacity:0;transform:translateY(6px);transition:.4s}
+  .bresult.show{opacity:1;transform:none}
+  .bresult .c{background:var(--ink-2);padding:11px} .bresult .c .l{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+  .bresult .c .v{font-size:17px;font-weight:700;margin-top:3px;font-family:"Bricolage Grotesque"}
+
+  /* ===== EXECUTION ===== */
+  .exec-grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+  .tk .ofield{margin-bottom:13px}
+  .tk .ofield label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .selw{position:relative}
+  .selw::after{content:"";position:absolute;right:14px;top:46%;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-50%) rotate(45deg);pointer-events:none}
+  select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer}
+  .seg{display:flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;font-weight:600;font-size:13.5px;padding:10px 8px;cursor:pointer;transition:.15s}
+  .seg button:not(:last-child){border-right:1px solid var(--line)}
+  .seg.g button.on{background:rgba(var(--accent-rgb),.15);color:var(--accent)}
+  .seg .buy.on{background:var(--up);color:#06150e}
+  .seg .sell.on{background:var(--down);color:#fff}
+  .est{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:11px 0 5px}
+  .est b{color:var(--paper);font-family:"JetBrains Mono"}
+  .route-note{font-size:11.5px;color:var(--muted-2);margin-top:8px;line-height:1.45}
+  .venue{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono";font-size:12px;color:var(--muted)}
+  .venue::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--accent)}
+  .pill.working{background:rgba(var(--accent-rgb),.14);color:var(--accent)} .pill.working::before{background:var(--accent)}
+  .pill.filled{background:rgba(var(--up-rgb),.14);color:var(--up)} .pill.filled::before{background:var(--up);box-shadow:0 0 8px var(--up)}
+  .pill.cancelled{background:var(--tint);color:var(--muted-2)} .pill.cancelled::before{background:var(--muted-2)}
+
+  /* connect / toggles */
+  .list-card{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .lrow{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid var(--line)}
+  .lrow:last-child{border-bottom:none}
+  .lrow .licon{width:38px;height:38px;border-radius:10px;background:var(--tint);display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;color:var(--accent);flex:none}
+  .lrow .lname{font-weight:600;font-size:14.5px} .lrow .ldesc{font-size:12.5px;color:var(--muted-2)}
+  .lrow .lright{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .switch{position:relative;width:42px;height:24px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:var(--line-strong);border-radius:99px;cursor:pointer;transition:.2s}
+  .slider::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:var(--paper);border-radius:50%;transition:.2s}
+  .switch input:checked + .slider{background:var(--accent)}
+  .switch input:checked + .slider::before{transform:translateX(18px);background:var(--accent-text)}
+  .codepanel{background:linear-gradient(180deg,var(--panel),var(--ink-2));border:1px solid var(--line-strong);border-radius:14px;overflow:hidden}
+  .codepanel .cbar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--tint)}
+  .codepanel .cbar .d{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}
+  .codepanel .cbar .t{margin-left:7px;font-family:"JetBrains Mono";font-size:11.5px;color:var(--muted-2)}
+  .codepanel .copy{margin-left:auto;font-family:"JetBrains Mono";font-size:11px;color:var(--muted);border:1px solid var(--line-strong);background:none;border-radius:7px;padding:5px 10px;cursor:pointer}
+  .codepanel .copy:hover{color:var(--accent);border-color:var(--accent)}
+  .codepanel pre{margin:0;padding:16px;overflow-x:auto;font-family:"JetBrains Mono";font-size:12.5px;line-height:1.75;color:var(--paper)}
+  .codepanel .cm{color:var(--muted-2)} .codepanel .st{color:var(--up)} .codepanel .kw{color:var(--accent)}
+  .keyrow{font-family:"JetBrains Mono";font-size:12.5px}
+
+  /* settings */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-grid .full{grid-column:1/-1}
+  .lbl{font-size:12.5px;color:var(--muted);margin-bottom:6px;display:block;font-weight:500}
+  .inp{width:100%;background:var(--ink-2);border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px;color:var(--paper);font-family:inherit;font-size:14px}
+  .inp:focus{outline:none;border-color:var(--accent)}
+  .danger{border-color:rgba(var(--down-rgb),.4)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+  .overlay.open{display:flex}
+  .modal{background:linear-gradient(180deg,var(--panel-2),var(--ink-2));border:1px solid var(--line-strong);border-radius:16px;
+    box-shadow:var(--shadow);width:100%;max-width:440px;padding:24px;animation:fade .25s ease}
+  .modal h3{font-size:20px;margin-bottom:6px} .modal p{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+  /* toast */
+  .toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .toast{background:var(--panel-2);border:1px solid var(--line-strong);border-radius:11px;box-shadow:var(--shadow);
+    padding:12px 16px;font-size:13.5px;display:flex;align-items:center;gap:10px;animation:toastin .3s ease}
+  .toast .ti{color:var(--accent)}
+  @keyframes toastin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* theme switch */
+  .theme-switch{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;align-items:center;gap:9px;
+    background:var(--nav-bg);backdrop-filter:blur(12px);border:1px solid var(--line-strong);padding:9px 11px;border-radius:999px;box-shadow:var(--shadow-sm)}
+  .theme-switch .tlabel{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
+  .theme-switch button{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;transition:transform .15s,border-color .15s}
+  .theme-switch button:hover{transform:scale(1.14)}
+  .theme-switch button[aria-pressed="true"]{border-color:var(--paper)}
+
+  /* responsive */
+  @media(max-width:1000px){ .cols{grid-template-columns:1fr} .build-grid{grid-template-columns:1fr} .grid-2{grid-template-columns:1fr} .exec-grid{grid-template-columns:1fr} }
+  @media(max-width:860px){
+    .auth{grid-template-columns:1fr} .auth-brand{display:none}
+    .app{grid-template-columns:1fr}
+    .sidebar{position:fixed;left:0;top:0;width:var(--sb);z-index:40;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow)}
+    .sidebar.open{transform:none}
+    .menu-toggle{display:grid}
+    .stat-grid{grid-template-columns:1fr 1fr}
+    .params{grid-template-columns:1fr 1fr} .form-grid{grid-template-columns:1fr}
+    .topbar .search{display:none}
+    .theme-switch .tlabel{display:none}
+  }
+  @media(max-width:480px){ .stat-grid{grid-template-columns:1fr 1fr} .bresult{grid-template-columns:1fr 1fr} }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  [hidden]{display:none!important}
+
+
+  /* ===== UNIFIED RECONCILIATION ===== */
+  html{height:auto}
+  body{height:auto;min-height:100vh;font-size:16px;overflow-x:hidden}
+  #auth.auth{min-height:100vh} #app.app{min-height:100vh}
+  #app .codepanel pre,#overlay .codepanel pre{display:block}
+  #site .term-bar .live{display:flex}
+  #site .pill{border-radius:5px;padding:2px 7px;display:inline-block}
+  #site .pill::before{display:none}
+  [hidden]{display:none!important}
+
+</style>
+</head>
+<body>
+<div id="site">
+
+
+<!-- NAV -->
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Vega home">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <circle cx="13" cy="13" r="12" stroke-width="1.6"/>
+        <path d="M5 18 C9 18 9 8 13 8 C17 8 17 18 21 18" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      Vega
+    </a>
+    <nav class="links" aria-label="Primary">
+      <a href="#how">How it works</a>
+      <a href="#templates">Templates</a>
+      <a href="#platform">Platform</a>
+      <a href="#features">Features</a>
+      <a href="#connect">Build</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="right">
+      <a class="login" href="#" data-auth="login">Log in</a>
+      <a class="btn btn-amber" href="#" data-auth="signup">Start free</a>
+    </div>
+    <button class="menu-toggle" aria-label="Menu" onclick="document.querySelector('.links').style.display='flex';this.style.display='none'">≡</button>
+  </div>
+</header>
+
+<a id="top"></a>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="tag"><span class="dot"></span> Live now · no waitlist, no invite code</span>
+      <h1 class="title">Trade your <span class="em">thesis</span>, not your<br>gut.</h1>
+      <p class="lede">Describe a strategy in plain English. Vega compiles it into a rule-based system, backtests it on real market data, and runs it at your broker.</p>
+      <div class="hero-cta">
+        <a class="btn btn-amber btn-lg" href="#" data-auth="signup">Build your first strategy →</a>
+        <a class="btn btn-ghost btn-lg" href="#platform">See a backtest</a>
+      </div>
+      <div class="hero-note">
+        <span><span class="ck">✓</span> No code required</span>
+        <span><span class="ck">✓</span> Free paper trading</span>
+        <span><span class="ck">✓</span> Cancel anytime</span>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="term" id="term">
+        <div class="term-bar">
+          <span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="ttl">vega · strategy compiler</span>
+          <span class="live">compiling</span>
+        </div>
+        <div class="term-body">
+          <div class="prompt-line"><span class="cue">›</span><span id="typed"></span><span class="caret" id="caret"></span></div>
+          <div class="log" id="log">
+            <div class="row"><span class="ok">✓</span> <span class="k">universe</span> <span class="v">QQQ · NASDAQ</span></div>
+            <div class="row"><span class="ok">✓</span> <span class="k">entry</span> <span class="v">MACD(12,26,9) bull cross &amp; RSI(14) &lt; 70</span></div>
+            <div class="row"><span class="ok">✓</span> <span class="k">exit</span> <span class="v">+2R take-profit / −2% stop</span></div>
+            <div class="row"><span class="ok">✓</span> <span class="k">sizing</span> <span class="v">1% account risk per trade</span></div>
+            <div class="row"><span class="ok">✓</span> <span class="k">guardrails</span> <span class="v">max 3 open · 4% daily loss cap</span></div>
+            <div class="row"><span class="run">→</span> <span class="v">running 5y backtest · 1,284 trades…</span></div>
+          </div>
+          <div class="result" id="result">
+            <div class="cell"><div class="lbl">Return</div><div class="big pos">+41.2%</div></div>
+            <div class="cell"><div class="lbl">Sharpe</div><div class="big">1.93</div></div>
+            <div class="cell"><div class="lbl">Max DD</div><div class="big neg">−12.4%</div></div>
+            <div class="cell"><div class="lbl">Win rate</div><div class="big">54%</div></div>
+          </div>
+        </div>
+        <div class="term-foot">Illustrative result. Backtested performance is not a guarantee of future returns.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VENUES -->
+<div class="venues">
+  <div class="wrap">
+    <div class="cap">Connect the brokers and exchanges you already use</div>
+    <div class="marquee">
+      <div class="track" id="track">
+        <span class="v">Alpaca</span><span class="v">Interactive&nbsp;Brokers</span><span class="v">Coinbase</span>
+        <span class="v">Binance</span><span class="v">OANDA</span><span class="v">Kraken</span>
+        <span class="v">Tradier</span><span class="v">IG</span><span class="v">Tradovate</span>
+        <span class="v">Alpaca</span><span class="v">Interactive&nbsp;Brokers</span><span class="v">Coinbase</span>
+        <span class="v">Binance</span><span class="v">OANDA</span><span class="v">Kraken</span>
+        <span class="v">Tradier</span><span class="v">IG</span><span class="v">Tradovate</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW -->
+<section class="block" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>Idea to live execution in three moves.</h2>
+      <p>No notebooks, no broker SDKs, no glue code. You bring the thesis — Vega handles the engineering.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <span class="no">01</span><h3>Describe it</h3>
+        <p>Write your entry, exit, stop and target in plain English. Vega turns it into a precise, rule-based specification you can read and edit.</p>
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h11M4 17h7" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="step reveal">
+        <span class="no">02</span><h3>Backtest it</h3>
+        <p>Run it against years of real market data with realistic fees and slippage. See return, drawdown, Sharpe and every trade before risking a cent.</p>
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="step reveal">
+        <span class="no">03</span><h3>Deploy it</h3>
+        <p>Connect a broker and go live with one click — or paper trade first. Built-in guardrails enforce your risk limits on every order.</p>
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0-12l-4 4m4-4l4 4M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEMPLATES -->
+<section class="block" id="templates" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Strategy templates</span>
+      <h2>Don't start from a blank page.</h2>
+      <p>Begin with a proven setup, see how it backtests, then tweak the rules in plain English until it's yours.</p>
+    </div>
+
+    <div class="tpl">
+      <div class="tcard reveal">
+        <div class="top"><span class="cat">Equities</span><span class="tf">QQQ · 15m · 5Y</span></div>
+        <h3>MACD Momentum</h3>
+        <p class="desc">Go long when the MACD line crosses up with RSI confirming, and exit at a 2R target or a 2% stop.</p>
+        <svg class="spark" viewBox="0 0 120 38" preserveAspectRatio="none" aria-hidden="true"><path d="M2,32 L20,28 L38,30 L56,20 L74,22 L92,12 L118,6"/></svg>
+        <div class="stats">
+          <div class="stat"><div class="l">Return</div><div class="v pos">+41.2%</div></div>
+          <div class="stat"><div class="l">Sharpe</div><div class="v">1.93</div></div>
+          <div class="stat"><div class="l">Max DD</div><div class="v neg">−12.4%</div></div>
+        </div>
+        <a class="use" href="#">Use template →</a>
+      </div>
+
+      <div class="tcard reveal">
+        <div class="top"><span class="cat">Equities</span><span class="tf">SPY · 1h · 5Y</span></div>
+        <h3>RSI Mean Reversion</h3>
+        <p class="desc">Buy oversold dips when RSI drops below 30 in an uptrend, and scale out as price reverts to the mean.</p>
+        <svg class="spark" viewBox="0 0 120 38" preserveAspectRatio="none" aria-hidden="true"><path d="M2,26 L18,18 L34,28 L50,16 L66,26 L82,14 L98,22 L118,8"/></svg>
+        <div class="stats">
+          <div class="stat"><div class="l">Return</div><div class="v pos">+28.6%</div></div>
+          <div class="stat"><div class="l">Sharpe</div><div class="v">1.62</div></div>
+          <div class="stat"><div class="l">Max DD</div><div class="v neg">−9.1%</div></div>
+        </div>
+        <a class="use" href="#">Use template →</a>
+      </div>
+
+      <div class="tcard reveal">
+        <div class="top"><span class="cat">Crypto</span><span class="tf">BTC · 1D · 3Y</span></div>
+        <h3>Golden Cross Trend</h3>
+        <p class="desc">Ride major trends: enter when the 50-day moving average crosses above the 200-day, exit on the cross back down.</p>
+        <svg class="spark" viewBox="0 0 120 38" preserveAspectRatio="none" aria-hidden="true"><path d="M2,34 L24,33 L46,30 L68,26 L88,16 L104,12 L118,4"/></svg>
+        <div class="stats">
+          <div class="stat"><div class="l">Return</div><div class="v pos">+63.4%</div></div>
+          <div class="stat"><div class="l">Sharpe</div><div class="v">1.41</div></div>
+          <div class="stat"><div class="l">Max DD</div><div class="v neg">−24.7%</div></div>
+        </div>
+        <a class="use" href="#">Use template →</a>
+      </div>
+
+      <div class="tcard reveal">
+        <div class="top"><span class="cat">Forex</span><span class="tf">EUR/USD · 1h · 4Y</span></div>
+        <h3>Bollinger Breakout</h3>
+        <p class="desc">Trade volatility expansions: enter on a close outside the Bollinger Bands after a squeeze, ride the move, trail the stop.</p>
+        <svg class="spark" viewBox="0 0 120 38" preserveAspectRatio="none" aria-hidden="true"><path d="M2,28 L18,30 L34,22 L50,26 L66,20 L82,24 L98,16 L118,12"/></svg>
+        <div class="stats">
+          <div class="stat"><div class="l">Return</div><div class="v pos">+19.8%</div></div>
+          <div class="stat"><div class="l">Sharpe</div><div class="v">1.34</div></div>
+          <div class="stat"><div class="l">Max DD</div><div class="v neg">−7.6%</div></div>
+        </div>
+        <a class="use" href="#">Use template →</a>
+      </div>
+
+      <div class="tcard reveal">
+        <div class="top"><span class="cat">Equities</span><span class="tf">Small caps · 5m · 2Y</span></div>
+        <h3>Opening Range Breakout</h3>
+        <p class="desc">Capture morning momentum: mark the first 15-minute range, then go with the first clean breakout and flatten by the close.</p>
+        <svg class="spark" viewBox="0 0 120 38" preserveAspectRatio="none" aria-hidden="true"><path d="M2,30 L16,22 L30,32 L44,18 L58,26 L72,12 L88,22 L118,8"/></svg>
+        <div class="stats">
+          <div class="stat"><div class="l">Return</div><div class="v pos">+37.1%</div></div>
+          <div class="stat"><div class="l">Sharpe</div><div class="v">1.55</div></div>
+          <div class="stat"><div class="l">Max DD</div><div class="v neg">−15.3%</div></div>
+        </div>
+        <a class="use" href="#">Use template →</a>
+      </div>
+
+      <div class="tcard reveal">
+        <div class="top"><span class="cat">ETFs</span><span class="tf">11 sectors · 1W · 8Y</span></div>
+        <h3>Sector Momentum Rotation</h3>
+        <p class="desc">Hold the strongest sectors and rotate monthly: rank sector ETFs by relative strength and own the top performers.</p>
+        <svg class="spark" viewBox="0 0 120 38" preserveAspectRatio="none" aria-hidden="true"><path d="M2,33 L26,29 L50,24 L74,17 L96,11 L118,5"/></svg>
+        <div class="stats">
+          <div class="stat"><div class="l">Return</div><div class="v pos">+52.0%</div></div>
+          <div class="stat"><div class="l">Sharpe</div><div class="v">1.78</div></div>
+          <div class="stat"><div class="l">Max DD</div><div class="v neg">−14.2%</div></div>
+        </div>
+        <a class="use" href="#">Use template →</a>
+      </div>
+    </div>
+    <p class="tpl-note">Illustrative backtests over the windows shown. Past performance never guarantees future results.</p>
+  </div>
+</section>
+
+<!-- PLATFORM -->
+<section class="block" id="platform" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">The strategy desk</span>
+      <h2>Every metric a serious trader checks — in one view.</h2>
+      <p>The same report your strategy gets the moment a backtest finishes. Built for scrutiny, not screenshots.</p>
+    </div>
+
+    <div class="dash reveal">
+      <div class="dash-top">
+        <span class="badge">Q</span>
+        <div><div class="sname">QQQ · MACD Momentum</div><div class="sub">5Y backtest · 1,284 trades · 15m</div></div>
+        <div class="score">
+          <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="track" cx="18" cy="18" r="15.5" fill="none" stroke-width="3"/>
+            <circle class="arc" cx="18" cy="18" r="15.5" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="18.5" transform="rotate(-90 18 18)"/>
+          </svg>
+          <div class="meta"><div class="l">Vega score</div><div class="s">81</div></div>
+        </div>
+      </div>
+
+      <div class="dash-body">
+        <div class="dash-left">
+          <div class="chartwrap">
+            <svg viewBox="0 0 560 240" width="100%" height="auto" role="img" aria-label="Equity curve versus buy and hold">
+              <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop class="s0" offset="0%"/><stop class="s1" offset="100%"/></linearGradient></defs>
+              <g class="grid">
+                <line x1="40" y1="30" x2="552" y2="30"/><line x1="40" y1="90" x2="552" y2="90"/>
+                <line x1="40" y1="150" x2="552" y2="150"/><line x1="40" y1="210" x2="552" y2="210"/>
+              </g>
+              <text class="yax" x="6" y="34">+140%</text><text class="yax" x="6" y="94">+90%</text>
+              <text class="yax" x="6" y="154">+40%</text><text class="yax" x="14" y="214">0</text>
+              <path class="bh-path" d="M40,210 L130,196 L220,178 L310,170 L400,150 L470,138 L552,120"/>
+              <path class="area" id="area" d="M40,210 L120,196 L180,172 L240,182 L300,138 L360,150 L420,96 L480,74 L552,44 L552,210 L40,210 Z"/>
+              <path class="equity-path" id="equity" d="M40,210 L120,196 L180,172 L240,182 L300,138 L360,150 L420,96 L480,74 L552,44"/>
+            </svg>
+          </div>
+          <div class="legend">
+            <span><i class="li-accent"></i>QQQ MACD Momentum</span>
+            <span><i class="li-muted"></i>Buy &amp; hold</span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="m"><div class="l">Total return</div><div class="v pos">+41.2%</div></div>
+          <div class="m"><div class="l">Max drawdown</div><div class="v neg">−12.4%</div></div>
+          <div class="m"><div class="l">Sharpe</div><div class="v">1.93</div></div>
+          <div class="m"><div class="l">Sortino</div><div class="v">2.71</div></div>
+          <div class="m"><div class="l">Win rate</div><div class="v">54%</div></div>
+          <div class="m"><div class="l">Profit factor</div><div class="v">2.06</div></div>
+          <div class="m"><div class="l">Avg win</div><div class="v pos">+3.1%</div></div>
+          <div class="m"><div class="l">Avg loss</div><div class="v neg">−1.5%</div></div>
+          <div class="m"><div class="l">Risk : reward</div><div class="v">2.07</div></div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <span class="t on">Recent trades</span><span class="t">Overview</span>
+        <span class="t">Performance</span><span class="t">Robustness</span><span class="t">Walk-forward</span>
+      </div>
+      <table class="trades">
+        <thead><tr><th>Asset</th><th>Side</th><th>Entry</th><th>Exit</th><th>Return</th></tr></thead>
+        <tbody>
+          <tr><td>QQQ</td><td><span class="pill long">LONG</span></td><td>418.40</td><td>431.90</td><td class="pos">+3.11%</td></tr>
+          <tr><td>QQQ</td><td><span class="pill short">SHORT</span></td><td>432.10</td><td>427.15</td><td class="pos">+1.16%</td></tr>
+          <tr><td>QQQ</td><td><span class="pill long">LONG</span></td><td>409.00</td><td>402.05</td><td class="neg">−1.71%</td></tr>
+          <tr><td>QQQ</td><td><span class="pill long">LONG</span></td><td>396.20</td><td>414.30</td><td class="pos">+4.55%</td></tr>
+          <tr><td>QQQ</td><td><span class="pill short">SHORT</span></td><td>421.80</td><td>425.75</td><td class="neg">−0.95%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="block" id="features" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Built for the way you trade</span>
+      <h2>From first idea to funded execution.</h2>
+      <p>Everything between a hunch and a live order — research, validation, risk and deployment — in one workflow.</p>
+    </div>
+    <div class="feat">
+      <div class="fcard reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 14l3-4 3 2 5-7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Backtesting</h3><p>Years of real market data, modeled fees and slippage, and an honest equity curve — so you trust the number before you trade it.</p></div>
+      <div class="fcard reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z" stroke-linejoin="round"/></svg></div><h3>Risk guardrails</h3><p>Position caps, daily loss limits and max-drawdown circuit breakers run on every order. The system can't break the rules you set.</p></div>
+      <div class="fcard reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12l4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Walk-forward testing</h3><p>Validate on data your strategy never saw. Catch curve-fitting before the market does, with rolling out-of-sample windows.</p></div>
+      <div class="fcard reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round"/></svg></div><h3>Paper trading</h3><p>Run live in real time with zero capital. Watch fills, latency and behavior before you ever connect a funded account.</p></div>
+      <div class="fcard reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v9m0 0l4-4m-4 4l-4-4M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>One-click deploy</h3><p>Connect a broker once and ship a strategy to production in a click. Pause, edit and redeploy any time — no downtime.</p></div>
+      <div class="fcard reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3 8 4-16 3 8h4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Multi-asset</h3><p>Stocks, ETFs, crypto, forex and futures on one engine. Build a thesis once, test it across the venues you actually trade.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONNECT & BUILD -->
+<section class="block" id="connect" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Connect &amp; build</span>
+      <h2>Bring Vega into the stack you already run.</h2>
+      <p>Use the dashboard, or drive everything programmatically. Connect your existing account, automate from your own code, or hand the keys to an AI agent — your risk guardrails apply either way.</p>
+    </div>
+
+    <div class="connect-grid reveal">
+      <div class="opts" role="tablist" aria-label="Integration method">
+        <button class="opt" role="tab" data-tab="api" data-file="deploy.sh" aria-selected="true">
+          <span class="oico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span><h3>REST API</h3><p>Create an API key in settings and connect your existing account. Build, backtest and deploy over plain HTTP.</p></span>
+        </button>
+        <button class="opt" role="tab" data-tab="sdk" data-file="strategy.py" aria-selected="false">
+          <span class="oico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 5l-2 14" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span><h3>SDK &amp; code</h3><p>Drop the Python or TypeScript SDK into your own project and run strategies straight from your codebase.</p></span>
+        </button>
+        <button class="opt" role="tab" data-tab="agent" data-file="mcp.json" aria-selected="false">
+          <span class="oico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M12 7V4M9 12h.01M15 12h.01" stroke-linecap="round"/></svg></span>
+          <span><h3>AI agent (MCP)</h3><p>Expose Vega as tools to Claude, Cursor or any MCP agent, so it can research and deploy strategies for you.</p></span>
+        </button>
+      </div>
+
+      <div class="codepanel">
+        <div class="cbar">
+          <span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="fname" id="cfile">deploy.sh</span>
+          <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+        </div>
+        <pre class="on" data-tab="api"><span class="cm"># Connect your account, then deploy a strategy to your broker</span>
+curl https://api.vega.markets/v1/strategies/qqq-macd/deploy \
+  -H <span class="st">"Authorization: Bearer $VEGA_API_KEY"</span> \
+  -d <span class="st">'{ "account": "live", "broker": "alpaca", "capital": 25000 }'</span>
+
+<span class="cm"># → 200 OK  { "status": "running", "guardrails": "enforced" }</span></pre>
+        <pre data-tab="sdk"><span class="kw">from</span> vega <span class="kw">import</span> Vega
+
+vega = Vega(api_key=<span class="st">"vk_live_…"</span>)
+
+<span class="cm"># Compile a strategy from plain English</span>
+strat = vega.strategies.create(
+    prompt=<span class="st">"Long QQQ on MACD cross up, 2% stop, 2R target"</span>,
+)
+
+result = strat.backtest(years=<span class="kw">5</span>)
+<span class="kw">print</span>(result.sharpe, result.max_drawdown)
+
+<span class="cm"># Go live (or mode="paper" to dry-run first)</span>
+strat.deploy(broker=<span class="st">"alpaca"</span>, mode=<span class="st">"paper"</span>)</pre>
+        <pre data-tab="agent"><span class="cm">// Add Vega to any MCP-compatible agent (Claude, Cursor, …)</span>
+{
+  <span class="st">"mcpServers"</span>: {
+    <span class="st">"vega"</span>: {
+      <span class="st">"url"</span>: <span class="st">"https://mcp.vega.markets/sse"</span>,
+      <span class="st">"auth"</span>: <span class="st">"oauth"</span>
+    }
+  }
+}
+
+<span class="cm">// Now: "Vega, backtest my MACD idea on QQQ and paper-trade it."</span></pre>
+      </div>
+    </div>
+
+    <div class="connect-foot reveal">
+      <span><span class="ck">✓</span> Scoped, revocable API keys</span>
+      <span><span class="ck">✓</span> Webhooks for fills &amp; alerts</span>
+      <span><span class="ck">✓</span> Paper &amp; live accounts</span>
+      <span><span class="ck">✓</span> Guardrails enforced on every order</span>
+    </div>
+  </div>
+</section>
+
+<!-- EDGE -->
+<section class="block" style="padding-top:24px">
+  <div class="wrap">
+    <div class="edge reveal">
+      <span class="eyebrow">Why Vega</span>
+      <h2>The others have a waitlist. You have a market to trade.</h2>
+      <p>Skip the invite codes. Open an account, type your first strategy, and have a backtest on screen in the next few minutes.</p>
+      <div class="row">
+        <a class="btn btn-amber btn-lg" href="#" data-auth="signup">Start free →</a>
+        <a class="btn btn-ghost btn-lg" href="#how">See how it works</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block" id="faq" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head reveal" style="margin:0 auto 44px;text-align:center">
+      <span class="eyebrow">FAQ</span><h2>Questions, answered straight.</h2>
+    </div>
+    <div class="faq reveal">
+      <div class="qa"><button aria-expanded="false">What does Vega actually do?<span class="sign">+</span></button><div class="a"><p>Vega is an AI trading platform for building, testing and automating strategies. You describe a trading idea in plain English; Vega turns it into a precise rule-based system, backtests it against real historical data, and — when you're ready — runs it automatically at your connected broker.</p></div></div>
+      <div class="qa"><button aria-expanded="false">Do I need to know how to code?<span class="sign">+</span></button><div class="a"><p>No. You write your rules in plain language and Vega handles the implementation. If you do want fine control, you can read and edit the generated specification directly — but it's never required.</p></div></div>
+      <div class="qa"><button aria-expanded="false">Is the backtest based on real data?<span class="sign">+</span></button><div class="a"><p>Yes. Backtests run on real historical market data across multiple assets and timeframes, with modeled trading fees and slippage so the results stay grounded. Past performance still never guarantees future results.</p></div></div>
+      <div class="qa"><button aria-expanded="false">Can I test before risking real money?<span class="sign">+</span></button><div class="a"><p>Always. Every strategy can run in paper-trading mode against the live market with no capital at risk. Go to a funded broker connection only when you're satisfied with how it behaves.</p></div></div>
+      <div class="qa"><button aria-expanded="false">Which brokers and assets are supported?<span class="sign">+</span></button><div class="a"><p>Vega connects to brokers and exchanges including Alpaca, Interactive Brokers, Coinbase, Binance, OANDA and others, covering stocks, ETFs, crypto, forex and futures. You keep your funds at your own broker — Vega only sends the orders your strategy generates.</p></div></div>
+      <div class="qa"><button aria-expanded="false">How is my data handled?<span class="sign">+</span></button><div class="a"><p>All data is encrypted in transit and at rest. Your strategies are private to your account and are never sold or shared with third parties. Broker connections use scoped API keys you can revoke at any time.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top" aria-label="Vega home">
+          <svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+            <circle cx="13" cy="13" r="12" stroke-width="1.6"/>
+            <path d="M5 18 C9 18 9 8 13 8 C17 8 17 18 21 18" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          Vega
+        </a>
+        <p>Type a sentence. Trade the market. The AI quant desk for independent traders.</p>
+      </div>
+      <div><h4>Product</h4><a href="#how">How it works</a><a href="#templates">Templates</a><a href="#platform">Strategy desk</a><a href="#connect">API &amp; SDK</a><a href="#features">Features</a></div>
+      <div><h4>Company</h4><a href="#">About</a><a href="#">Security</a><a href="#">Blog</a><a href="#">Contact</a></div>
+      <div><h4>Legal</h4><a href="#">Privacy policy</a><a href="#">Terms of service</a><a href="#">Risk disclosure</a></div>
+    </div>
+    <p class="disclaim">Trading and investing carry significant risk, and many participants lose money. Nothing on this site or within Vega is financial advice. Any decision to buy, sell, hold or trade securities, crypto assets, commodities or other instruments carries risk and should be made with guidance from a licensed professional. Backtested and simulated results are hypothetical, do not reflect actual trading, and never guarantee future performance.</p>
+    <div class="copy">
+      <span>© 2026 Vega Markets. All rights reserved.</span>
+      <span class="mono">Made as an independent demo — not affiliated with any other platform.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- THEME SWITCH -->
+
+</div>
+
+
+<!-- ================= AUTH ================= -->
+<div class="auth" id="auth" hidden>
+  <div class="auth-brand">
+    <div class="brandmark">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="12" stroke-width="1.6"/><path d="M5 18 C9 18 9 8 13 8 C17 8 17 18 21 18" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      Vega
+    </div>
+    <div class="auth-hero">
+      <h1>Your quant desk, ready when you log in.</h1>
+      <p>Build strategies in plain English, backtest on real data, and deploy to your broker — all from one console.</p>
+      <div class="auth-card-mini">
+        <div class="acm-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">portfolio · live</span></div>
+        <div class="acm-body">
+          <div class="acm-row"><span>Equity</span><b>$128,440</b></div>
+          <div class="acm-row"><span>Today</span><b class="pos">+$1,284 · +1.01%</b></div>
+          <div class="acm-row"><span>Active strategies</span><b>4</b></div>
+          <div class="acm-row"><span>Open positions</span><b>7</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-quote">“Went from idea to a live, risk-capped strategy in an afternoon.” — beta trader</div>
+  </div>
+
+  <div class="auth-form-wrap">
+    <div class="auth-form">
+      <a href="#" onclick="vegaBack();return false;" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-bottom:18px">← Back to site</a>
+      <div class="auth-tabs">
+        <button class="on" id="tabLogin">Log in</button>
+        <button id="tabSignup">Create account</button>
+      </div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="sub" id="authSub">Log in to your Vega console.</p>
+
+      <div class="field" id="nameField" hidden>
+        <label>Full name</label>
+        <input type="text" id="fName" placeholder="Alex Quant" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="fEmail" placeholder="you@email.com" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="fPass" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <div class="auth-row">
+        <label class="check"><input type="checkbox" checked /> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+      <button class="btn btn-accent btn-block" id="authSubmit">Log in →</button>
+
+      <div class="divider">or continue with</div>
+      <div class="sso">
+        <button id="ssoG">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1H12v3.2h5.35c-.25 1.5-1.7 4.4-5.35 4.4A6.2 6.2 0 015.8 12 6.2 6.2 0 0112 5.8c1.9 0 3.2.8 3.9 1.5l2.6-2.5C16.9 3.2 14.7 2.3 12 2.3 6.6 2.3 2.3 6.6 2.3 12S6.6 21.7 12 21.7c5.6 0 9.3-3.9 9.3-9.4 0-.6-.06-1-.15-1.2z"/></svg>
+          Google
+        </button>
+        <button id="ssoH">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 002 12c0 4.4 2.9 8.2 6.8 9.5.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.300-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 015 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.6-4.5 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0022 12 10 10 0 0012 2z"/></svg>
+          GitHub
+        </button>
+      </div>
+      <div class="auth-foot" id="authFootSwap">New to Vega? <a href="#" class="accent">Create an account</a></div>
+      <div class="demo-note">Demo — any email and password will log you in.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app" hidden>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand brandmark">
+      <svg width="24" height="24" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="12" stroke-width="1.6"/><path d="M5 18 C9 18 9 8 13 8 C17 8 17 18 21 18" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      Vega
+    </div>
+    <nav class="sb-nav">
+      <button class="navitem on" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg> Dashboard</button>
+      <button class="navitem" data-view="portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 11-9-9v9z"/><path d="M14 3.5a7.5 7.5 0 016.5 6.5H14z" stroke-linejoin="round"/></svg> Portfolio</button>
+      <button class="navitem" data-view="strategies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 14l3-4 3 2 5-7" stroke-linecap="round" stroke-linejoin="round"/></svg> Strategies <span class="badge">4</span></button>
+      <button class="navitem" data-view="builder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" stroke-linecap="round" stroke-linejoin="round"/></svg> Builder</button>
+      <button class="navitem" data-view="execution"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h12l-3-3M17 17H5l3 3" stroke-linecap="round" stroke-linejoin="round"/></svg> Execution <span class="badge" id="navOpenOrders">2</span></button>
+      <div class="sb-sec">Connect</div>
+      <button class="navitem" data-view="connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1" stroke-linecap="round" stroke-linejoin="round"/></svg> Connections</button>
+      <button class="navitem" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.5-2.4 1a7 7 0 00-1.7-1L14.5 2h-5l-.3 2.5a7 7 0 00-1.7 1l-2.4-1-2 3.5L3.1 11a7 7 0 000 2l-2 1.5 2 3.5 2.4-1a7 7 0 001.7 1L9.5 22h5l.3-2.5a7 7 0 001.7-1l2.4 1 2-3.5-2-1.5a7 7 0 00.1-1z" stroke-linecap="round" stroke-linejoin="round"/></svg> Settings</button>
+    </nav>
+    <div class="sb-foot">
+      <div class="acct" id="acct">
+        <div class="avatar" id="avatar">A</div>
+        <div><div class="nm" id="acctName">Alex Quant</div><div class="em" id="acctEmail">you@email.com</div></div>
+        <div class="acct-menu" id="acctMenu">
+          <button data-view="settings">Account settings</button>
+          <button id="apiQuick" data-view="connect">API keys</button>
+          <button id="logoutBtn">Log out</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <button class="iconbtn menu-toggle" id="menuToggle" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg></button>
+      <span class="vtitle" id="pageTitle">Dashboard</span>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4" stroke-linecap="round"/></svg><input placeholder="Search strategies, symbols…" /></div>
+      <div class="tb-right">
+        <button class="iconbtn" id="notif" aria-label="Notifications"><span class="dot"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="btn btn-accent btn-sm" id="newStratTop"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg> New strategy</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section class="view on" id="view-dashboard">
+        <div class="page-head"><div><h1>Good morning, Alex.</h1><p>Here's how your desk is doing today.</p></div></div>
+        <div class="stat-grid">
+          <div class="stat"><div class="l">Portfolio equity</div><div class="v">$128,440</div><div class="d pos">+12.4% all-time</div></div>
+          <div class="stat"><div class="l">Today's P&amp;L</div><div class="v pos">+$1,284</div><div class="d pos">+1.01%</div></div>
+          <div class="stat"><div class="l">Open positions</div><div class="v">7</div><div class="d" style="color:var(--muted-2)">across 3 venues</div></div>
+          <div class="stat"><div class="l">Active strategies</div><div class="v">4</div><div class="d" style="color:var(--muted-2)">2 live · 2 paper</div></div>
+        </div>
+        <div class="cols">
+          <div class="card solid pad chart">
+            <div class="sec-title"><h3>Portfolio equity</h3><div class="chips"><span class="chip">1M</span><span class="chip">3M</span><span class="chip on">1Y</span><span class="chip">All</span></div></div>
+            <svg viewBox="0 0 620 240" preserveAspectRatio="none" aria-label="Portfolio equity curve">
+              <defs><linearGradient id="aw" x1="0" y1="0" x2="0" y2="1"><stop class="s0" offset="0%"/><stop class="s1" offset="100%"/></linearGradient></defs>
+              <g class="grid"><line x1="0" y1="40" x2="620" y2="40"/><line x1="0" y1="100" x2="620" y2="100"/><line x1="0" y1="160" x2="620" y2="160"/><line x1="0" y1="220" x2="620" y2="220"/></g>
+              <path class="area" id="dash-area" fill="url(#aw)" d="M0,210 L70,200 L140,206 L210,180 L280,188 L350,150 L420,158 L490,110 L560,86 L620,52 L620,240 L0,240 Z"/>
+              <path class="eq" id="dash-eq" d="M0,210 L70,200 L140,206 L210,180 L280,188 L350,150 L420,158 L490,110 L560,86 L620,52"/>
+            </svg>
+          </div>
+          <div class="card pad">
+            <div class="sec-title"><h3>Active strategies</h3><a data-view="strategies">View all</a></div>
+            <div class="mini" data-strat="macd" style="cursor:pointer"><div><div class="mname">MACD Momentum</div><div class="msub">QQQ · live</div></div><svg class="spark" viewBox="0 0 70 26"><path d="M2,22 L14,18 L26,20 L38,12 L50,14 L68,4"/></svg><div class="mpnl pos">+3.1%</div></div>
+            <div class="mini" data-strat="sector" style="cursor:pointer"><div><div class="mname">Sector Rotation</div><div class="msub">ETFs · live</div></div><svg class="spark" viewBox="0 0 70 26"><path d="M2,20 L16,17 L30,14 L44,10 L58,7 L68,4"/></svg><div class="mpnl pos">+1.8%</div></div>
+            <div class="mini" data-strat="rsi" style="cursor:pointer"><div><div class="mname">RSI Mean Reversion</div><div class="msub">SPY · paper</div></div><svg class="spark" viewBox="0 0 70 26"><path d="M2,14 L14,10 L26,18 L38,9 L50,16 L68,8"/></svg><div class="mpnl pos">+0.6%</div></div>
+            <div class="mini" data-strat="golden" style="cursor:pointer"><div><div class="mname">Golden Cross</div><div class="msub">BTC · paper</div></div><svg class="spark" viewBox="0 0 70 26"><path d="M2,18 L16,19 L30,16 L44,18 L58,13 L68,15"/></svg><div class="mpnl neg">−0.4%</div></div>
+          </div>
+        </div>
+        <div class="cols" style="margin-top:18px">
+          <div class="card pad">
+            <div class="sec-title"><h3>Recent activity</h3></div>
+            <div class="feed-item"><div class="fi pos">▲</div><div><b>MACD Momentum</b> bought 60 QQQ @ 431.20</div><div class="ft">2m ago</div></div>
+            <div class="feed-item"><div class="fi pos">✓</div><div><b>Sector Rotation</b> rebalanced — rotated into XLK, XLE</div><div class="ft">1h ago</div></div>
+            <div class="feed-item"><div class="fi neg">▼</div><div><b>Golden Cross</b> closed BTC position at −0.4%</div><div class="ft">3h ago</div></div>
+            <div class="feed-item"><div class="fi" style="color:var(--accent)">⚡</div><div><b>RSI Mean Reversion</b> deployed to paper trading</div><div class="ft">Yesterday</div></div>
+          </div>
+          <div class="card pad">
+            <div class="sec-title"><h3>Risk monitor</h3></div>
+            <div class="mini"><div><div class="mname">Daily loss cap</div><div class="msub">−1.2% of −4.0% used</div></div><div class="mpnl" style="color:var(--muted-2)">OK</div></div>
+            <div class="mini"><div><div class="mname">Open exposure</div><div class="msub">42% of equity</div></div><div class="mpnl" style="color:var(--muted-2)">OK</div></div>
+            <div class="mini"><div><div class="mname">Max concurrent</div><div class="msub">7 of 10 positions</div></div><div class="mpnl" style="color:var(--muted-2)">OK</div></div>
+            <div style="margin-top:14px"><button class="btn btn-ghost btn-sm btn-block" data-view="settings">Adjust risk limits</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PORTFOLIO -->
+      <section class="view" id="view-portfolio">
+        <div class="page-head">
+          <div><h1>Portfolio</h1><p>Your holdings, allocation and performance across every venue.</p></div>
+          <div class="pf-actions"><button class="btn btn-ghost btn-sm" id="pfDeposit">Deposit</button><button class="btn btn-accent btn-sm" data-view="execution">Trade</button></div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat"><div class="l">Total value</div><div class="v">$128,440</div><div class="d pos">+12.4% all-time</div></div>
+          <div class="stat"><div class="l">Today's change</div><div class="v pos">+$1,284</div><div class="d pos">+1.01%</div></div>
+          <div class="stat"><div class="l">Total gain</div><div class="v pos">+$14,118</div><div class="d pos">+12.4%</div></div>
+          <div class="stat"><div class="l">Cash available</div><div class="v">$9,462</div><div class="d" style="color:var(--muted-2)">ready to deploy</div></div>
+        </div>
+
+        <div class="card solid pad chart" style="margin-bottom:18px">
+          <div class="sec-title"><h3>Performance</h3><div class="chips"><span class="chip">1M</span><span class="chip">3M</span><span class="chip">6M</span><span class="chip on">1Y</span><span class="chip">All</span></div></div>
+          <svg viewBox="0 0 620 240" preserveAspectRatio="none" aria-label="Portfolio performance vs benchmark">
+            <defs><linearGradient id="pw" x1="0" y1="0" x2="0" y2="1"><stop class="s0" offset="0%"/><stop class="s1" offset="100%"/></linearGradient></defs>
+            <g class="grid"><line x1="0" y1="40" x2="620" y2="40"/><line x1="0" y1="100" x2="620" y2="100"/><line x1="0" y1="160" x2="620" y2="160"/><line x1="0" y1="220" x2="620" y2="220"/></g>
+            <path class="bh-path" id="pf-bench" d="M0,205 L80,198 L160,188 L240,178 L320,168 L400,150 L480,138 L560,120 L620,108"/>
+            <path class="area" id="pf-area" fill="url(#pw)" d="M0,205 L60,198 L120,202 L180,176 L240,184 L300,150 L360,158 L420,120 L480,96 L540,70 L620,46 L620,240 L0,240 Z"/>
+            <path class="eq" id="pf-eq" d="M0,205 L60,198 L120,202 L180,176 L240,184 L300,150 L360,158 L420,120 L480,96 L540,70 L620,46"/>
+          </svg>
+          <div class="legendrow"><span><i style="background:var(--accent)"></i>Your portfolio · +12.4%</span><span><i style="background:var(--muted-2)"></i>S&amp;P 500 · +8.1%</span></div>
+        </div>
+
+        <div class="cols">
+          <div class="card solid">
+            <div class="sec-title" style="padding:16px 18px 0"><h3>Holdings</h3><span class="venue">7 positions · 3 venues</span></div>
+            <div class="tscroll">
+            <table class="tbl">
+              <thead><tr><th>Asset</th><th>Qty</th><th>Avg</th><th>Last</th><th>Value</th><th>Day</th><th>Total P&amp;L</th><th>Weight</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><div class="tname">QQQ</div><div class="tsub"><span class="strat-link" data-strat="macd">MACD Momentum</span></div></td><td>60</td><td>431.20</td><td>433.80</td><td>$26,028</td><td class="pos">+0.60%</td><td class="pos">+$156</td><td><span class="wbar"><i data-w="20.3"></i></span>20.3%</td><td><button class="btn btn-ghost btn-sm pf-trade" data-sym="QQQ">Trade</button></td></tr>
+                <tr><td><div class="tname">MSFT</div><div class="tsub"><span class="strat-link" data-strat="sector">Sector Rotation</span></div></td><td>60</td><td>405.00</td><td>412.00</td><td>$24,720</td><td class="pos">+0.51%</td><td class="pos">+$420</td><td><span class="wbar"><i data-w="19.2"></i></span>19.2%</td><td><button class="btn btn-ghost btn-sm pf-trade" data-sym="MSFT">Trade</button></td></tr>
+                <tr><td><div class="tname">AAPL</div><div class="tsub">Manual</div></td><td>120</td><td>188.40</td><td>191.20</td><td>$22,944</td><td class="pos">+0.82%</td><td class="pos">+$336</td><td><span class="wbar"><i data-w="17.9"></i></span>17.9%</td><td><button class="btn btn-ghost btn-sm pf-trade" data-sym="AAPL">Trade</button></td></tr>
+                <tr><td><div class="tname">SPY</div><div class="tsub"><span class="strat-link" data-strat="sector">Sector Rotation</span></div></td><td>40</td><td>512.00</td><td>518.00</td><td>$20,720</td><td class="pos">+0.39%</td><td class="pos">+$240</td><td><span class="wbar"><i data-w="16.1"></i></span>16.1%</td><td><button class="btn btn-ghost btn-sm pf-trade" data-sym="SPY">Trade</button></td></tr>
+                <tr><td><div class="tname">NVDA</div><div class="tsub"><span class="strat-link" data-strat="sector">Sector Rotation</span></div></td><td>80</td><td>118.00</td><td>131.50</td><td>$10,520</td><td class="pos">+2.14%</td><td class="pos">+$1,080</td><td><span class="wbar"><i data-w="8.2"></i></span>8.2%</td><td><button class="btn btn-ghost btn-sm pf-trade" data-sym="NVDA">Trade</button></td></tr>
+                <tr><td><div class="tname">BTC-USD</div><div class="tsub">Manual</div></td><td>0.15</td><td>61,200</td><td>60,540</td><td>$9,081</td><td class="neg">−1.08%</td><td class="neg">−$99</td><td><span class="wbar"><i data-w="7.1"></i></span>7.1%</td><td><button class="btn btn-ghost btn-sm pf-trade" data-sym="BTC-USD">Trade</button></td></tr>
+                <tr><td><div class="tname">ETH-USD</div><div class="tsub">Manual</div></td><td>1.50</td><td>3,200</td><td>3,310</td><td>$4,965</td><td class="pos">+1.41%</td><td class="pos">+$165</td><td><span class="wbar"><i data-w="3.9"></i></span>3.9%</td><td><button class="btn btn-ghost btn-sm pf-trade" data-sym="ETH-USD">Trade</button></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+
+          <div class="card pad">
+            <div class="sec-title"><h3>Allocation</h3></div>
+            <div class="donut-wrap">
+              <svg class="donut" viewBox="0 0 120 120">
+                <circle class="bg" cx="60" cy="60" r="46" fill="none" stroke-width="15"/>
+                <g transform="rotate(-90 60 60)">
+                  <circle class="seg s1" cx="60" cy="60" r="46" data-frac="0.453"/>
+                  <circle class="seg s2" cx="60" cy="60" r="46" data-frac="0.364"/>
+                  <circle class="seg s3" cx="60" cy="60" r="46" data-frac="0.109"/>
+                  <circle class="seg s4" cx="60" cy="60" r="46" data-frac="0.074"/>
+                </g>
+              </svg>
+              <div class="donut-c"><div class="v">$128k</div><div class="l">Total value</div></div>
+            </div>
+            <div class="leg">
+              <div class="legrow"><span class="sw s1"></span>Equities<span class="lp">45.3%</span></div>
+              <div class="legrow"><span class="sw s2"></span>ETFs<span class="lp">36.4%</span></div>
+              <div class="legrow"><span class="sw s3"></span>Crypto<span class="lp">10.9%</span></div>
+              <div class="legrow"><span class="sw s4"></span>Cash<span class="lp">7.4%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cols" style="margin-top:18px">
+          <div class="card pad">
+            <div class="sec-title"><h3>Performance metrics</h3></div>
+            <div class="metrics2">
+              <div class="m"><div class="l">Total return</div><div class="v pos">+12.4%</div></div>
+              <div class="m"><div class="l">CAGR</div><div class="v">18.2%</div></div>
+              <div class="m"><div class="l">Sharpe</div><div class="v">1.74</div></div>
+              <div class="m"><div class="l">Max drawdown</div><div class="v neg">−14.2%</div></div>
+              <div class="m"><div class="l">Volatility</div><div class="v">11.3%</div></div>
+              <div class="m"><div class="l">Win rate</div><div class="v">56%</div></div>
+              <div class="m"><div class="l">Best day</div><div class="v pos">+3.8%</div></div>
+              <div class="m"><div class="l">Worst day</div><div class="v neg">−2.9%</div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card pad" style="margin-bottom:18px">
+              <div class="sec-title"><h3>Exposure by venue</h3></div>
+              <div class="bd">
+                <div class="bdrow"><div class="top"><span>Alpaca · stocks &amp; ETFs</span><b>81.7%</b></div><div class="bar"><i data-w="81.7"></i></div></div>
+                <div class="bdrow"><div class="top"><span>Coinbase · crypto</span><b>10.9%</b></div><div class="bar"><i data-w="10.9"></i></div></div>
+                <div class="bdrow"><div class="top"><span>Cash</span><b>7.4%</b></div><div class="bar"><i data-w="7.4"></i></div></div>
+              </div>
+            </div>
+            <div class="card pad">
+              <div class="sec-title"><h3>Top movers</h3><span class="venue">today</span></div>
+              <div class="mini"><div><div class="mname">NVDA</div><div class="msub">Equity</div></div><div class="mpnl pos">+11.44%</div></div>
+              <div class="mini"><div><div class="mname">ETH-USD</div><div class="msub">Crypto</div></div><div class="mpnl pos">+3.44%</div></div>
+              <div class="mini"><div><div class="mname">SPY</div><div class="msub">ETF</div></div><div class="mpnl pos">+1.17%</div></div>
+              <div class="mini"><div><div class="mname">BTC-USD</div><div class="msub">Crypto</div></div><div class="mpnl neg">−1.08%</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STRATEGIES -->
+      <section class="view" id="view-strategies">
+        <div class="page-head">
+          <div><h1>Strategies</h1><p>Everything you've built, backtested and deployed.</p></div>
+          <button class="btn btn-accent btn-sm" data-view="builder"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg> New strategy</button>
+        </div>
+        <div class="chips" style="margin-bottom:16px"><span class="chip on" data-filter="all">All</span><span class="chip" data-filter="live">Live</span><span class="chip" data-filter="paper">Paper</span><span class="chip" data-filter="stopped">Stopped</span></div>
+        <div class="card solid">
+          <table class="tbl" id="stratTable">
+            <thead><tr><th>Strategy</th><th>Status</th><th>Return</th><th>Sharpe</th><th>Max DD</th><th></th></tr></thead>
+            <tbody>
+              <tr class="clq" data-strat="macd" data-status="live"><td><div class="tname">MACD Momentum</div><div class="tsub">QQQ · 15m</div></td><td><span class="pill live">Live</span></td><td class="pos">+41.2%</td><td>1.93</td><td class="neg">−12.4%</td><td><div class="rowact"><button class="btn btn-ghost btn-sm act-pause">Pause</button></div></td></tr>
+              <tr class="clq" data-strat="sector" data-status="live"><td><div class="tname">Sector Momentum Rotation</div><div class="tsub">ETFs · 1W</div></td><td><span class="pill live">Live</span></td><td class="pos">+52.0%</td><td>1.78</td><td class="neg">−14.2%</td><td><div class="rowact"><button class="btn btn-ghost btn-sm act-pause">Pause</button></div></td></tr>
+              <tr class="clq" data-strat="rsi" data-status="paper"><td><div class="tname">RSI Mean Reversion</div><div class="tsub">SPY · 1h</div></td><td><span class="pill paper">Paper</span></td><td class="pos">+28.6%</td><td>1.62</td><td class="neg">−9.1%</td><td><div class="rowact"><button class="btn btn-accent btn-sm act-deploy">Go live</button></div></td></tr>
+              <tr class="clq" data-strat="golden" data-status="paper"><td><div class="tname">Golden Cross Trend</div><div class="tsub">BTC · 1D</div></td><td><span class="pill paper">Paper</span></td><td class="pos">+63.4%</td><td>1.41</td><td class="neg">−24.7%</td><td><div class="rowact"><button class="btn btn-accent btn-sm act-deploy">Go live</button></div></td></tr>
+              <tr class="clq" data-strat="orb" data-status="stopped"><td><div class="tname">Opening Range Breakout</div><div class="tsub">Small caps · 5m</div></td><td><span class="pill stopped">Stopped</span></td><td class="pos">+37.1%</td><td>1.55</td><td class="neg">−15.3%</td><td><div class="rowact"><button class="btn btn-ghost btn-sm act-resume">Resume</button></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STRATEGY DETAIL -->
+      <section class="view" id="view-strategy">
+        <span class="backlink" data-view="strategies"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg> Strategies</span>
+        <div class="page-head">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 id="st-name">Strategy</h1><span id="st-status" class="pill live">Live</span></div>
+          <div class="pf-actions" id="st-actions"></div>
+        </div>
+        <p style="color:var(--muted);margin:-14px 0 22px;font-size:15px" id="st-market">—</p>
+
+        <div class="card solid pad" style="margin-bottom:18px">
+          <div class="sec-title"><h3>How this strategy works with your portfolio</h3></div>
+          <div class="flow">
+            <div class="node"><div class="l">Portfolio</div><div class="v">$128,440</div><div class="s">total equity</div></div>
+            <div class="arr"><span class="lab">allocates</span><svg width="20" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="node hl"><div class="l">Allocated</div><div class="v" id="fl-alloc">$30,000</div><div class="s" id="fl-allocs">23% of portfolio</div></div>
+            <div class="arr"><span class="lab">routes via</span><svg width="20" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="node"><div class="l">Venue</div><div class="v" id="fl-venue">Alpaca</div><div class="s">live execution</div></div>
+            <div class="arr"><span class="lab">holds</span><svg width="20" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="node"><div class="l">Positions</div><div class="v" id="fl-pos">1 open</div><div class="s" id="fl-poss">QQQ</div></div>
+            <div class="arr"><span class="lab">returns</span><svg width="20" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="node"><div class="l">Contribution</div><div class="v pos" id="fl-contrib">+$3,090</div><div class="s" id="fl-contribs">to portfolio</div></div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat"><div class="l">Allocated capital</div><div class="v" id="st-alloc">$30,000</div><div class="d" id="st-allocd" style="color:var(--muted-2)">23% of portfolio</div></div>
+          <div class="stat"><div class="l">Strategy P&amp;L</div><div class="v pos" id="st-pnl">+$3,090</div><div class="d pos" id="st-pnld">+2.4% of equity</div></div>
+          <div class="stat"><div class="l">Return on allocation</div><div class="v pos" id="st-ret">+11.5%</div><div class="d" id="st-since" style="color:var(--muted-2)">since Mar 4</div></div>
+          <div class="stat"><div class="l">Open positions</div><div class="v" id="st-openn">1</div><div class="d" id="st-venued" style="color:var(--muted-2)">at Alpaca</div></div>
+        </div>
+
+        <div class="cols">
+          <div class="card solid pad chart">
+            <div class="sec-title"><h3>Strategy performance</h3><div class="chips"><span class="chip">1M</span><span class="chip on">3M</span><span class="chip">1Y</span></div></div>
+            <svg viewBox="0 0 560 180" preserveAspectRatio="none">
+              <defs><linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop class="s0" offset="0%"/><stop class="s1" offset="100%"/></linearGradient></defs>
+              <g class="grid"><line x1="0" y1="40" x2="560" y2="40"/><line x1="0" y1="90" x2="560" y2="90"/><line x1="0" y1="140" x2="560" y2="140"/></g>
+              <path class="area" id="strat-area" fill="url(#sw)" d=""/>
+              <path class="eq" id="strat-eq" d=""/>
+            </svg>
+          </div>
+          <div class="card pad">
+            <div class="sec-title"><h3>Capital allocation</h3></div>
+            <p style="color:var(--muted);font-size:13.5px;margin-bottom:18px">Set how much of your portfolio this strategy can deploy. Its guardrails cap risk within this budget.</p>
+            <div class="param" style="margin-bottom:8px"><div class="l"><span>Allocation</span><b id="alV">23%</b></div><input type="range" id="alloc" min="0" max="50" step="1" value="23"></div>
+            <div class="est"><span>Capital budget</span><b id="alCap">$30,000</b></div>
+            <div class="est" style="padding-top:0"><span>Unallocated cash</span><b id="alCash">$98,440 free</b></div>
+            <button class="btn btn-accent btn-block" id="alApply" style="margin-top:14px">Apply allocation</button>
+          </div>
+        </div>
+
+        <div class="cols" style="margin-top:18px">
+          <div class="card solid">
+            <div class="sec-title" style="padding:16px 18px 0"><h3>Positions held by this strategy</h3></div>
+            <div class="tscroll"><table class="tbl"><thead><tr><th>Symbol</th><th>Side</th><th>Qty</th><th>Avg</th><th>Mark</th><th>P&amp;L</th></tr></thead><tbody id="st-pos"></tbody></table></div>
+          </div>
+          <div class="card pad">
+            <div class="sec-title"><h3>Rules &amp; guardrails</h3><a data-view="builder">Edit</a></div>
+            <div class="spec">
+              <div class="specrow"><span class="sk">Entry</span><span class="sv" id="st-entry"></span></div>
+              <div class="specrow"><span class="sk">Exit</span><span class="sv" id="st-exit"></span></div>
+              <div class="specrow"><span class="sk">Sizing</span><span class="sv" id="st-sizing"></span></div>
+              <div class="specrow"><span class="sk">Guardrails</span><span class="sv" id="st-guard"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cols" style="margin-top:18px">
+          <div class="card solid">
+            <div class="sec-title" style="padding:16px 18px 0"><h3>Recent orders</h3></div>
+            <div class="tscroll"><table class="tbl"><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Type</th><th>Status</th></tr></thead><tbody id="st-ord"></tbody></table></div>
+          </div>
+          <div class="card pad">
+            <div class="sec-title"><h3>Backtest metrics</h3></div>
+            <div class="metrics2">
+              <div class="m"><div class="l">Return</div><div class="v pos" id="st-mret"></div></div>
+              <div class="m"><div class="l">Sharpe</div><div class="v" id="st-msharpe"></div></div>
+              <div class="m"><div class="l">Max DD</div><div class="v neg" id="st-mdd"></div></div>
+              <div class="m"><div class="l">Win rate</div><div class="v" id="st-mwin"></div></div>
+            </div>
+            <div class="est" style="margin-top:12px"><span>Total trades</span><b id="st-mtrades"></b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUILDER -->
+      <section class="view" id="view-builder">
+        <div class="page-head"><div><h1>Strategy builder</h1><p>Describe a strategy in plain English, set your risk, and run a backtest.</p></div></div>
+        <div class="build-grid build">
+          <div class="card pad">
+            <label class="lbl">Describe your strategy</label>
+            <textarea id="bPrompt">Long QQQ when the MACD line crosses above its signal and RSI is below 70. Exit at a 2R take-profit or a 2% stop.</textarea>
+            <div class="params">
+              <div class="param"><div class="l"><span>Risk per trade</span><b id="rpV">1.0%</b></div><input type="range" id="rp" min="0.25" max="3" step="0.25" value="1"></div>
+              <div class="param"><div class="l"><span>Stop loss</span><b id="slV">2.0%</b></div><input type="range" id="sl" min="0.5" max="6" step="0.5" value="2"></div>
+              <div class="param"><div class="l"><span>Take profit</span><b id="tpV">2.0R</b></div><input type="range" id="tp" min="1" max="5" step="0.5" value="2"></div>
+              <div class="param"><div class="l"><span>Max open</span><b id="moV">3</b></div><input type="range" id="mo" min="1" max="10" step="1" value="3"></div>
+            </div>
+            <button class="btn btn-accent btn-block" id="compileBtn">Compile &amp; backtest</button>
+          </div>
+          <div class="term">
+            <div class="term-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">vega · compiler</span><span class="live" id="bLive">running</span></div>
+            <div class="term-body">
+              <div class="empty" id="bEmpty">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--muted-2)"><path d="M4 19V5M4 19h16M8 14l3-4 3 2 5-7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div>Describe a strategy and hit<br><b style="color:var(--paper)">Compile &amp; backtest</b> to see results.</div>
+              </div>
+              <div id="bOut" hidden>
+                <div class="blog" id="bLog"></div>
+                <div class="bresult" id="bResult">
+                  <div class="c"><div class="l">Return</div><div class="v pos" id="rR">+0%</div></div>
+                  <div class="c"><div class="l">Sharpe</div><div class="v" id="rS">0</div></div>
+                  <div class="c"><div class="l">Max DD</div><div class="v neg" id="rD">0%</div></div>
+                  <div class="c"><div class="l">Win</div><div class="v" id="rW">0%</div></div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:14px">
+                  <button class="btn btn-accent btn-sm" id="bDeploy" style="flex:1">Deploy to paper</button>
+                  <button class="btn btn-ghost btn-sm" id="bSave" style="flex:1">Save strategy</button>
+                </div>
+                <div style="font-family:'JetBrains Mono';font-size:10.5px;color:var(--muted-2);margin-top:12px">Illustrative backtest. Past performance never guarantees future results.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXECUTION -->
+      <section class="view" id="view-execution">
+        <div class="page-head"><div><h1>Execution</h1><p>Route and fill orders across every connected broker from one ticket.</p></div></div>
+        <div class="stat-grid">
+          <div class="stat"><div class="l">Buying power</div><div class="v">$84,200</div><div class="d" style="color:var(--muted-2)">across venues</div></div>
+          <div class="stat"><div class="l">Today's fills</div><div class="v">12</div><div class="d pos">+$1,284 realized</div></div>
+          <div class="stat"><div class="l">Open orders</div><div class="v" id="stOpen">2</div><div class="d" style="color:var(--muted-2)">working</div></div>
+          <div class="stat"><div class="l">Venues routed</div><div class="v">4</div><div class="d" style="color:var(--muted-2)">smart routing on</div></div>
+        </div>
+
+        <div class="exec-grid">
+          <!-- ORDER TICKET -->
+          <div class="card solid pad tk">
+            <div class="sec-title"><h3>New order</h3></div>
+            <div class="ofield">
+              <label>Route to</label>
+              <div class="selw"><select class="inp" id="routeSel"><option value="auto">Auto · best execution</option></select></div>
+              <div class="route-note" id="routeNote">Vega routes to the connected venue with the best displayed price and lowest fees.</div>
+            </div>
+            <div class="ofield">
+              <label>Account</label>
+              <div class="seg g" data-seg="acct"><button class="on" data-v="paper">Paper</button><button data-v="live">Live</button></div>
+            </div>
+            <div class="ofield">
+              <label>Symbol</label>
+              <input class="inp" id="oSym" value="AAPL" />
+            </div>
+            <div class="ofield">
+              <label>Side</label>
+              <div class="seg" data-seg="side"><button class="buy on" data-v="buy">Buy</button><button class="sell" data-v="sell">Sell</button></div>
+            </div>
+            <div class="ofield">
+              <label>Quantity</label>
+              <input class="inp" id="oQty" type="number" value="100" min="1" />
+            </div>
+            <div class="ofield">
+              <label>Order type</label>
+              <div class="seg g" data-seg="type"><button class="on" data-v="market">Market</button><button data-v="limit">Limit</button></div>
+            </div>
+            <div class="ofield" id="limitWrap" style="display:none">
+              <label>Limit price</label>
+              <input class="inp" id="oLimit" type="number" value="188.40" step="0.01" />
+            </div>
+            <div class="est"><span>Estimated value</span><b id="estVal">Market order</b></div>
+            <button class="btn btn-block" id="placeOrder" style="background:var(--up);color:#06150e;margin-top:8px">Place buy order</button>
+          </div>
+
+          <!-- POSITIONS + ORDERS -->
+          <div>
+            <div class="card solid" style="margin-bottom:18px">
+              <div class="sec-title" style="padding:16px 18px 0"><h3>Open positions</h3><span class="venue">across 4 venues</span></div>
+              <table class="tbl">
+                <thead><tr><th>Symbol</th><th>Venue</th><th>Side</th><th>Qty</th><th>Avg</th><th>Mark</th><th>P&amp;L</th></tr></thead>
+                <tbody id="posBody">
+                  <tr><td><div class="tname">AAPL</div></td><td>Alpaca</td><td class="pos">Long</td><td>120</td><td>188.40</td><td>191.20</td><td class="pos">+1.49%</td></tr>
+                  <tr><td><div class="tname">QQQ</div></td><td>Alpaca</td><td class="pos">Long</td><td>60</td><td>431.20</td><td>433.80</td><td class="pos">+0.60%</td></tr>
+                  <tr><td><div class="tname">ES</div></td><td>Interactive Brokers</td><td class="pos">Long</td><td>2</td><td>5,280</td><td>5,304</td><td class="pos">+0.45%</td></tr>
+                  <tr><td><div class="tname">BTC-USD</div></td><td>Coinbase</td><td class="pos">Long</td><td>0.50</td><td>61,200</td><td>60,540</td><td class="neg">−1.08%</td></tr>
+                  <tr><td><div class="tname">EUR/USD</div></td><td>OANDA</td><td class="neg">Short</td><td>50,000</td><td>1.0840</td><td>1.0822</td><td class="pos">+0.17%</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card solid">
+              <div class="sec-title" style="padding:16px 18px 0"><h3>Orders</h3></div>
+              <table class="tbl">
+                <thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Type</th><th>Venue</th><th>Status</th></tr></thead>
+                <tbody id="orderBody">
+                  <tr><td>09:32:14</td><td><div class="tname">QQQ</div></td><td class="pos">Buy</td><td>60</td><td>Market</td><td>Alpaca</td><td><span class="pill filled">Filled</span></td></tr>
+                  <tr><td>09:31:50</td><td><div class="tname">AAPL</div></td><td class="pos">Buy</td><td>120</td><td>Limit 188.40</td><td>Alpaca</td><td><span class="pill filled">Filled</span></td></tr>
+                  <tr><td>09:30:02</td><td><div class="tname">BTC-USD</div></td><td class="pos">Buy</td><td>0.50</td><td>Market</td><td>Coinbase</td><td><span class="pill filled">Filled</span></td></tr>
+                  <tr><td>09:28:41</td><td><div class="tname">MSFT</div></td><td class="pos">Buy</td><td>40</td><td>Limit 412.00</td><td>Alpaca</td><td><span class="pill working">Working</span> <button class="btn btn-ghost btn-sm ord-cancel" style="margin-left:8px">Cancel</button></td></tr>
+                  <tr><td>09:25:18</td><td><div class="tname">TSLA</div></td><td class="neg">Sell</td><td>30</td><td>Limit 250.00</td><td>Interactive Brokers</td><td><span class="pill working">Working</span> <button class="btn btn-ghost btn-sm ord-cancel" style="margin-left:8px">Cancel</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONNECT -->
+      <section class="view" id="view-connect">
+        <div class="page-head"><div><h1>Connections</h1><p>Link brokers, manage API keys, and connect AI agents.</p></div></div>
+        <div class="grid-2">
+          <div>
+            <div class="sec-title"><h3>Brokers &amp; exchanges</h3></div>
+            <div class="list-card" style="margin-bottom:22px">
+              <div class="lrow"><div class="licon">A</div><div><div class="lname">Alpaca</div><div class="ldesc">US stocks &amp; ETFs</div></div><div class="lright"><span class="pill live">Connected</span><label class="switch"><input type="checkbox" class="brokerSw" checked><span class="slider"></span></label></div></div>
+              <div class="lrow"><div class="licon">I</div><div><div class="lname">Interactive Brokers</div><div class="ldesc">Global multi-asset</div></div><div class="lright"><span class="pill live">Connected</span><label class="switch"><input type="checkbox" class="brokerSw" checked><span class="slider"></span></label></div></div>
+              <div class="lrow"><div class="licon">C</div><div><div class="lname">Coinbase</div><div class="ldesc">Crypto spot</div></div><div class="lright"><span class="pill stopped">Off</span><label class="switch"><input type="checkbox" class="brokerSw"><span class="slider"></span></label></div></div>
+              <div class="lrow"><div class="licon">O</div><div><div class="lname">OANDA</div><div class="ldesc">Forex &amp; CFDs</div></div><div class="lright"><span class="pill stopped">Off</span><label class="switch"><input type="checkbox" class="brokerSw"><span class="slider"></span></label></div></div>
+            </div>
+
+            <div class="sec-title"><h3>API keys</h3><a id="newKeyBtn">+ New key</a></div>
+            <div class="list-card" id="keyList">
+              <div class="lrow"><div><div class="lname">Production</div><div class="ldesc keyrow">vk_live_3f9a••••••••c21d</div></div><div class="lright"><span class="ldesc">Created Mar 4</span><button class="btn btn-ghost btn-sm key-revoke">Revoke</button></div></div>
+              <div class="lrow"><div><div class="lname">Backtest sandbox</div><div class="ldesc keyrow">vk_test_88b2••••••••0f7e</div></div><div class="lright"><span class="ldesc">Created Feb 19</span><button class="btn btn-ghost btn-sm key-revoke">Revoke</button></div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-title"><h3>AI agent (MCP)</h3></div>
+            <div class="codepanel" style="margin-bottom:18px">
+              <div class="cbar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">mcp.json</span><button class="copy" data-copy="mcp">Copy</button></div>
+              <pre id="code-mcp"><span class="cm">// Connect Vega to Claude, Cursor or any MCP agent</span>
+{
+  <span class="st">"mcpServers"</span>: {
+    <span class="st">"vega"</span>: {
+      <span class="st">"url"</span>: <span class="st">"https://mcp.vega.markets/sse"</span>,
+      <span class="st">"auth"</span>: <span class="st">"oauth"</span>
+    }
+  }
+}</pre>
+            </div>
+            <div class="sec-title"><h3>Quickstart (Python)</h3></div>
+            <div class="codepanel">
+              <div class="cbar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">quickstart.py</span><button class="copy" data-copy="py">Copy</button></div>
+              <pre id="code-py"><span class="kw">from</span> vega <span class="kw">import</span> Vega
+vega = Vega(api_key=<span class="st">"vk_live_…"</span>)
+
+strat = vega.strategies.create(
+  prompt=<span class="st">"Long QQQ on MACD cross up, 2% stop"</span>)
+strat.backtest(years=<span class="kw">5</span>)
+strat.deploy(broker=<span class="st">"alpaca"</span>, mode=<span class="st">"paper"</span>)</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="page-head"><div><h1>Settings</h1><p>Manage your profile, risk defaults and notifications.</p></div></div>
+        <div class="grid-2">
+          <div class="card pad">
+            <div class="sec-title"><h3>Profile</h3></div>
+            <div class="form-grid">
+              <div><label class="lbl">Full name</label><input class="inp" id="setName" value="Alex Quant"></div>
+              <div><label class="lbl">Email</label><input class="inp" id="setEmail" value="you@email.com"></div>
+              <div class="full"><label class="lbl">Base currency</label><input class="inp" value="USD"></div>
+            </div>
+            <div style="margin-top:16px"><button class="btn btn-accent btn-sm" id="saveProfile">Save profile</button></div>
+          </div>
+
+          <div class="card pad">
+            <div class="sec-title"><h3>Default risk guardrails</h3></div>
+            <div class="param" style="margin-bottom:16px"><div class="l"><span>Daily loss cap</span><b id="dlV">4%</b></div><input type="range" id="dl" min="1" max="10" step="0.5" value="4"></div>
+            <div class="param" style="margin-bottom:16px"><div class="l"><span>Max position size</span><b id="psV">10%</b></div><input type="range" id="ps" min="2" max="30" step="1" value="10"></div>
+            <div class="param"><div class="l"><span>Max concurrent positions</span><b id="mcV">10</b></div><input type="range" id="mc" min="1" max="20" step="1" value="10"></div>
+            <div style="margin-top:18px"><button class="btn btn-accent btn-sm" id="saveRisk">Save guardrails</button></div>
+          </div>
+
+          <div class="card pad">
+            <div class="sec-title"><h3>Notifications</h3></div>
+            <div class="lrow" style="padding:12px 0"><div><div class="lname">Trade fills</div><div class="ldesc">Alert on every executed order</div></div><div class="lright"><label class="switch"><input type="checkbox" class="noteSw" checked><span class="slider"></span></label></div></div>
+            <div class="lrow" style="padding:12px 0"><div><div class="lname">Risk breaches</div><div class="ldesc">When a guardrail trips</div></div><div class="lright"><label class="switch"><input type="checkbox" class="noteSw" checked><span class="slider"></span></label></div></div>
+            <div class="lrow" style="padding:12px 0;border:none"><div><div class="lname">Weekly report</div><div class="ldesc">Performance summary email</div></div><div class="lright"><label class="switch"><input type="checkbox" class="noteSw"><span class="slider"></span></label></div></div>
+          </div>
+
+          <div class="card pad danger">
+            <div class="sec-title"><h3 style="color:var(--down)">Danger zone</h3></div>
+            <p style="color:var(--muted);font-size:14px;margin-bottom:16px">Stop all strategies and close your account. This cannot be undone.</p>
+            <button class="btn btn-ghost btn-sm" id="dangerBtn" style="border-color:rgba(var(--down-rgb),.5);color:var(--down)">Close account</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<!-- THEME -->
+<div class="theme-switch" role="group" aria-label="Color theme">
+  <span class="tlabel">Theme</span>
+  <button data-theme="aurora" title="Aurora" aria-label="Aurora" style="background:#8B8CFF"></button>
+  <button data-theme="tide" title="Tide" aria-label="Tide" style="background:#2DD4DE"></button>
+  <button data-theme="phosphor" title="Phosphor" aria-label="Phosphor" style="background:#FFC24B"></button>
+  <button data-theme="ivory" title="Ivory" aria-label="Ivory" style="background:#0E7C66"></button>
+</div>
+
+
+<script>
+
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* theme switch */
+  var sw = document.querySelectorAll('.theme-switch button');
+  function setPressed(active){ sw.forEach(function(b){ b.setAttribute('aria-pressed', b===active ? 'true':'false'); }); }
+  sw.forEach(function(b){
+    if(b.dataset.theme==='aurora') b.setAttribute('aria-pressed','true');
+    b.addEventListener('click', function(){
+      document.documentElement.setAttribute('data-theme', b.dataset.theme);
+      setPressed(b);
+    });
+  });
+
+  /* scroll reveal */
+  var revs = document.querySelectorAll('.reveal');
+  if (reduce){ revs.forEach(function(r){r.classList.add('in');}); }
+  else {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{threshold:.14});
+    revs.forEach(function(r){io.observe(r);});
+  }
+
+  /* equity draw-on */
+  var eq = document.getElementById('equity');
+  if (eq && !reduce){
+    var len = eq.getTotalLength();
+    eq.style.strokeDasharray = len; eq.style.strokeDashoffset = len;
+    var area = document.getElementById('area'); area.style.opacity = 0;
+    var io2 = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){
+      eq.style.transition='stroke-dashoffset 1.6s ease'; eq.style.strokeDashoffset=0;
+      area.style.transition='opacity 1.2s ease .4s'; area.style.opacity=1; io2.unobserve(e.target);
+    } }); },{threshold:.3});
+    io2.observe(eq);
+  }
+
+  /* terminal typing */
+  var typed=document.getElementById('typed'), caret=document.getElementById('caret'),
+      log=document.getElementById('log'), result=document.getElementById('result'),
+      rows=log?log.querySelectorAll('.row'):[],
+      sentence="Long QQQ when MACD crosses up and RSI is below 70. Risk 1% per trade, 2% stop, take profit at 2R.";
+  function runSequence(){
+    rows.forEach(function(r){r.classList.remove('show');}); result.classList.remove('show'); typed.textContent='';
+    var i=0;
+    function type(){ if(i<=sentence.length){ typed.textContent=sentence.slice(0,i); i++; setTimeout(type,22+Math.random()*30);} else { caret.style.display='none'; revealRows(0);} }
+    function revealRows(n){ if(n<rows.length){ rows[n].classList.add('show'); setTimeout(function(){revealRows(n+1);},360);} else { setTimeout(function(){result.classList.add('show');},450);} }
+    type();
+  }
+  if (typed){
+    if (reduce){ typed.textContent=sentence; caret.style.display='none'; rows.forEach(function(r){r.classList.add('show');}); result.classList.add('show'); }
+    else { var started=false; var io3=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting&&!started){started=true;setTimeout(runSequence,500);} }); },{threshold:.4}); io3.observe(document.getElementById('term')); }
+  }
+
+  /* FAQ */
+  document.querySelectorAll('.qa button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var qa=btn.parentElement, ans=qa.querySelector('.a'), open=qa.classList.contains('open');
+      document.querySelectorAll('.qa').forEach(function(o){ o.classList.remove('open'); o.querySelector('.a').style.maxHeight=null; o.querySelector('button').setAttribute('aria-expanded','false'); });
+      if(!open){ qa.classList.add('open'); ans.style.maxHeight=ans.scrollHeight+'px'; btn.setAttribute('aria-expanded','true'); }
+    });
+  });
+
+  if (reduce){ var t=document.getElementById('track'); if(t) t.style.animation='none'; }
+
+  /* connect & build tabs */
+  var opts=document.querySelectorAll('.opt'), pres=document.querySelectorAll('.codepanel pre'),
+      cfile=document.getElementById('cfile'), copyBtn=document.getElementById('copyBtn');
+  opts.forEach(function(o){
+    o.addEventListener('click', function(){
+      opts.forEach(function(x){x.setAttribute('aria-selected', x===o?'true':'false');});
+      pres.forEach(function(pre){ pre.classList.toggle('on', pre.dataset.tab===o.dataset.tab); });
+      if(cfile) cfile.textContent=o.dataset.file;
+    });
+  });
+  if (copyBtn){
+    copyBtn.addEventListener('click', function(){
+      var cur=document.querySelector('.codepanel pre.on'); if(!cur) return;
+      var done=function(){ copyBtn.textContent='Copied'; setTimeout(function(){copyBtn.textContent='Copy';},1400); };
+      try{ navigator.clipboard.writeText(cur.innerText).then(done, done); }catch(e){ done(); }
+    });
+  }
+})();
+
+</script>
+<script>
+
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $=function(s,r){return (r||document).querySelector(s);};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+
+  /* ---- toast ---- */
+  function toast(msg){
+    var t=document.createElement('div'); t.className='toast';
+    t.innerHTML='<span class="ti">✓</span>'+msg; $('#toasts').appendChild(t);
+    setTimeout(function(){ t.style.opacity='0'; t.style.transform='translateY(8px)'; setTimeout(function(){t.remove();},300); }, 2400);
+  }
+
+  /* ---- theme ---- */
+  var sw=$$('.theme-switch button');
+  sw.forEach(function(b){
+    if(b.dataset.theme==='aurora') b.setAttribute('aria-pressed','true');
+    b.addEventListener('click',function(){ document.documentElement.setAttribute('data-theme',b.dataset.theme);
+      sw.forEach(function(x){x.setAttribute('aria-pressed', x===b?'true':'false');}); });
+  });
+
+  /* ---- AUTH ---- */
+  var signup=false;
+  function setMode(s){
+    signup=s;
+    $('#tabLogin').classList.toggle('on',!s); $('#tabSignup').classList.toggle('on',s);
+    $('#nameField').hidden=!s;
+    $('#authTitle').textContent=s?'Create your account':'Welcome back';
+    $('#authSub').textContent=s?'Start building strategies in minutes.':'Log in to your Vega console.';
+    $('#authSubmit').textContent=s?'Create account →':'Log in →';
+    $('#authFootSwap').innerHTML=s?'Already have an account? <a href="#" class="accent">Log in</a>':'New to Vega? <a href="#" class="accent">Create an account</a>';
+  }
+  window.__setAuthMode=setMode;
+  $('#tabLogin').addEventListener('click',function(){setMode(false);});
+  $('#tabSignup').addEventListener('click',function(){setMode(true);});
+  $('#authFootSwap').addEventListener('click',function(e){ if(e.target.tagName==='A'){e.preventDefault();setMode(!signup);} });
+
+  function login(){
+    var name=($('#fName').value||'Alex Quant').trim();
+    var email=($('#fEmail').value||'you@email.com').trim();
+    if(name){ var init=name.trim()[0]?name.trim()[0].toUpperCase():'A';
+      $('#avatar').textContent=init; $('#acctName').textContent=name; $('#setName').value=name; }
+    $('#acctEmail').textContent=email; $('#setEmail').value=email;
+    var _s=document.getElementById('site'); if(_s)_s.hidden=true; $('#auth').hidden=true; $('#app').hidden=false; window.scrollTo(0,0);
+    setTimeout(drawDash, 60);
+  }
+  $('#authSubmit').addEventListener('click',login);
+  $('#fPass').addEventListener('keydown',function(e){ if(e.key==='Enter') login(); });
+  $('#ssoG').addEventListener('click',login); $('#ssoH').addEventListener('click',login);
+
+  /* ---- NAV / VIEWS ---- */
+  var titles={dashboard:'Dashboard',portfolio:'Portfolio',strategies:'Strategies',strategy:'Strategy',builder:'Strategy builder',execution:'Execution',connect:'Connections',settings:'Settings'};
+  function go(view){
+    var hl=(view==='strategy')?'strategies':view;
+    $$('.navitem').forEach(function(n){n.classList.toggle('on',n.dataset.view===hl);});
+    $$('.view').forEach(function(v){v.classList.toggle('on',v.id==='view-'+view);});
+    $('#pageTitle').textContent=titles[view]||'';
+    $('#sidebar').classList.remove('open');
+    if(view==='dashboard') drawDash();
+    if(view==='portfolio') drawPortfolio();
+    if(view==='execution') initExec();
+    window.scrollTo(0,0);
+  }
+  document.addEventListener('click',function(e){
+    var nav=e.target.closest('[data-view]'); if(nav){ go(nav.dataset.view); }
+  });
+  $('#newStratTop').addEventListener('click',function(){go('builder');});
+
+  /* ---- account menu ---- */
+  $('#acct').addEventListener('click',function(e){ if(e.target.closest('.acct-menu')) return; $('#acctMenu').classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(!e.target.closest('#acct')) $('#acctMenu').classList.remove('open'); });
+  $('#logoutBtn').addEventListener('click',function(){ $('#app').hidden=true; var _s=document.getElementById('site'); if(_s)_s.hidden=false; $('#acctMenu').classList.remove('open'); });
+
+  /* ---- mobile sidebar ---- */
+  $('#menuToggle').addEventListener('click',function(){ $('#sidebar').classList.toggle('open'); });
+  $('#notif').addEventListener('click',function(){ toast('No new notifications'); });
+
+  /* ---- chart draw ---- */
+  function animPath(id){
+    var p=$('#'+id); if(!p) return; if(reduce){return;}
+    var len=p.getTotalLength(); p.style.transition='none'; p.style.strokeDasharray=len; p.style.strokeDashoffset=len;
+    void p.getBoundingClientRect(); p.style.transition='stroke-dashoffset 1.4s ease'; p.style.strokeDashoffset=0;
+  }
+  var dashDrawn=false;
+  function drawDash(){ animPath('dash-eq'); }
+  function drawPortfolio(){
+    animPath('pf-eq');
+    var C=2*Math.PI*46, cum=0;
+    $$('#view-portfolio .donut .seg').forEach(function(c){
+      var f=parseFloat(c.dataset.frac), len=f*C;
+      c.style.strokeDasharray=len+' '+(C-len); c.style.strokeDashoffset=String(-cum); cum+=len;
+    });
+    var bars=$$('#view-portfolio [data-w]');
+    bars.forEach(function(i){ i.style.width='0'; });
+    setTimeout(function(){ bars.forEach(function(i){ i.style.width=i.dataset.w+'%'; }); }, reduce?0:80);
+  }
+  var pfDep=$('#pfDeposit'); if(pfDep) pfDep.addEventListener('click',function(){ toast('Deposit — demo flow'); });
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('.pf-trade'); if(t){ var sym=t.dataset.sym, o=$('#oSym'); if(o&&sym) o.value=sym; go('execution'); }
+  });
+  $$('.chips .chip').forEach(function(c){ c.addEventListener('click',function(){
+    var sib=c.parentElement.children; for(var i=0;i<sib.length;i++) sib[i].classList.remove('on'); c.classList.add('on');
+    if(c.closest('#view-dashboard')) drawDash();
+    if(c.closest('#view-portfolio')) drawPortfolio();
+  });});
+
+  /* ---- strategies filter + actions ---- */
+  $$('#view-strategies .chip').forEach(function(c){ c.addEventListener('click',function(){
+    var f=c.dataset.filter;
+    $$('#stratTable tbody tr').forEach(function(tr){ tr.style.display=(f==='all'||tr.dataset.status===f)?'':'none'; });
+  });});
+  document.addEventListener('click',function(e){
+    var row,pill;
+    if(e.target.classList.contains('act-pause')){ row=e.target.closest('tr'); row.dataset.status='stopped';
+      pill=row.querySelector('.pill'); pill.className='pill stopped'; pill.textContent='Stopped';
+      e.target.outerHTML='<button class="btn btn-ghost btn-sm act-resume">Resume</button>'; toast('Strategy paused'); }
+    else if(e.target.classList.contains('act-resume')){ row=e.target.closest('tr'); row.dataset.status='paper';
+      pill=row.querySelector('.pill'); pill.className='pill paper'; pill.textContent='Paper';
+      e.target.outerHTML='<button class="btn btn-accent btn-sm act-deploy">Go live</button>'; toast('Strategy resumed in paper'); }
+    else if(e.target.classList.contains('act-deploy')){ row=e.target.closest('tr'); row.dataset.status='live';
+      pill=row.querySelector('.pill'); pill.className='pill live'; pill.textContent='Live';
+      e.target.outerHTML='<button class="btn btn-ghost btn-sm act-pause">Pause</button>'; toast('Strategy is now live'); }
+  });
+
+  /* ---- STRATEGY DETAIL ---- */
+  var PORT=128440;
+  var EQ={up:'M0,150 L70,142 L140,146 L210,120 L280,128 L350,96 L420,104 L490,64 L560,40',
+    strong:'M0,156 L80,150 L160,138 L240,118 L320,94 L400,72 L480,52 L560,30',
+    choppy:'M0,130 L70,116 L140,128 L210,106 L280,120 L350,98 L420,110 L490,84 L560,72',
+    down:'M0,86 L80,84 L160,94 L240,90 L320,102 L400,98 L480,110 L560,116',
+    flat:'M0,112 L80,108 L160,114 L240,106 L320,112 L400,108 L480,114 L560,110'};
+  var STRAT={
+    macd:{name:'MACD Momentum',market:'QQQ · 15m',status:'live',venue:'Alpaca',alloc:30000,allocPct:23.4,pnl:3090,pnlPct:2.4,ret:11.5,since:'Mar 4',eq:EQ.up,
+      positions:[['QQQ','Long','60','431.20','433.80','+0.60%','pos']],
+      orders:[['09:32:14','QQQ','Buy','60','Market','Filled','filled'],['Mar 12','QQQ','Sell','60','Limit 428.00','Filled','filled']],
+      rules:{entry:'MACD(12,26,9) bullish cross & RSI(14) < 70',exit:'+2R take-profit / −2% stop',sizing:'1% account risk per trade',guard:'Max 3 open · 4% daily loss cap'},
+      metrics:{ret:'+41.2%',sharpe:'1.93',dd:'−12.4%',win:'54%',trades:'1,284'}},
+    sector:{name:'Sector Momentum Rotation',market:'Sector ETFs · 1W',status:'live',venue:'Alpaca',alloc:28000,allocPct:21.8,pnl:2150,pnlPct:1.7,ret:8.4,since:'Feb 19',eq:EQ.strong,
+      positions:[['SPY','Long','40','512.00','518.00','+1.17%','pos'],['MSFT','Long','60','405.00','412.00','+1.73%','pos'],['NVDA','Long','80','118.00','131.50','+11.44%','pos']],
+      orders:[['Mon 09:30','XLK','Buy','—','Rebalance','Filled','filled'],['Mon 09:30','XLE','Buy','—','Rebalance','Filled','filled']],
+      rules:{entry:'Top 3 sectors by 12-week relative strength',exit:'Monthly rebalance — drop laggards',sizing:'Equal weight across holdings',guard:'Max 5 open · 4% daily loss cap'},
+      metrics:{ret:'+52.0%',sharpe:'1.78',dd:'−14.2%',win:'—',trades:'96'}},
+    rsi:{name:'RSI Mean Reversion',market:'SPY · 1h',status:'paper',venue:'Alpaca (paper)',alloc:15000,allocPct:11.7,pnl:92,pnlPct:0.1,ret:0.6,since:'yesterday',eq:EQ.choppy,
+      positions:[['SPY','Long','25','517.10','518.00','+0.17%','pos']],
+      orders:[['10:14','SPY','Buy','25','Limit 517.10','Filled','filled']],
+      rules:{entry:'RSI(14) < 30 within an uptrend',exit:'Revert to 20-period mean or −2% stop',sizing:'1% risk per trade',guard:'Max 3 open · paper account'},
+      metrics:{ret:'+28.6%',sharpe:'1.62',dd:'−9.1%',win:'57%',trades:'412'}},
+    golden:{name:'Golden Cross Trend',market:'BTC · 1D',status:'paper',venue:'Coinbase (paper)',alloc:10000,allocPct:7.8,pnl:-40,pnlPct:-0.4,ret:-0.4,since:'Mar 1',eq:EQ.down,
+      positions:[['BTC-USD','Long','0.15','61,200','60,540','−1.08%','neg']],
+      orders:[['Mar 1','BTC-USD','Buy','0.15','Market','Filled','filled']],
+      rules:{entry:'50-day MA crosses above 200-day',exit:'Cross back below 200-day',sizing:'Full allocation',guard:'Single position · paper'},
+      metrics:{ret:'+63.4%',sharpe:'1.41',dd:'−24.7%',win:'—',trades:'38'}},
+    orb:{name:'Opening Range Breakout',market:'Small caps · 5m',status:'stopped',venue:'Alpaca',alloc:0,allocPct:0,pnl:0,pnlPct:0,ret:0,since:'paused Mar 10',eq:EQ.flat,
+      positions:[],orders:[],
+      rules:{entry:'Break of the first 15-minute range',exit:'Flatten by close or −1.5% stop',sizing:'1% risk per trade',guard:'Max 4 open · 4% daily loss cap'},
+      metrics:{ret:'+37.1%',sharpe:'1.55',dd:'−15.3%',win:'51%',trades:'720'}}
+  };
+  var curStrat=null;
+  function money(n){return '$'+Math.round(n).toLocaleString();}
+  function sgn(n){return (n>=0?'+':'−')+'';}
+  function openStrategy(id){
+    var d=STRAT[id]; if(!d) return; curStrat=id;
+    $('#st-name').textContent=d.name;
+    var sp=$('#st-status'); sp.className='pill '+d.status; sp.textContent=d.status.charAt(0).toUpperCase()+d.status.slice(1);
+    $('#st-market').textContent=d.market+' · '+d.venue;
+    $('#fl-alloc').textContent=money(d.alloc); $('#fl-allocs').textContent=d.allocPct+'% of portfolio';
+    $('#fl-venue').textContent=d.venue.replace(' (paper)','');
+    $('#fl-pos').textContent=d.positions.length+' open';
+    $('#fl-poss').textContent=d.positions.length?d.positions.map(function(p){return p[0];}).join(', '):'none';
+    var fc=$('#fl-contrib'); fc.textContent=(d.pnl>=0?'+':'−')+'$'+Math.abs(d.pnl).toLocaleString(); fc.className='v '+(d.pnl>=0?'pos':'neg');
+    $('#fl-contribs').textContent=(d.pnlPct>=0?'+':'')+d.pnlPct+'% of portfolio';
+    $('#st-alloc').textContent=money(d.alloc); $('#st-allocd').textContent=d.allocPct+'% of portfolio';
+    var pp=$('#st-pnl'); pp.textContent=(d.pnl>=0?'+':'−')+'$'+Math.abs(d.pnl).toLocaleString(); pp.className='v '+(d.pnl>=0?'pos':'neg');
+    var ppd=$('#st-pnld'); ppd.textContent=(d.pnlPct>=0?'+':'')+d.pnlPct+'% of equity'; ppd.className='d '+(d.pnlPct>=0?'pos':'neg');
+    var rr=$('#st-ret'); rr.textContent=(d.ret>=0?'+':'')+d.ret+'%'; rr.className='v '+(d.ret>=0?'pos':'neg');
+    $('#st-since').textContent='since '+d.since; $('#st-openn').textContent=d.positions.length; $('#st-venued').textContent='at '+d.venue.replace(' (paper)','');
+    $('#strat-eq').setAttribute('d',d.eq); $('#strat-area').setAttribute('d',d.eq+' L560,180 L0,180 Z');
+    var ap=Math.min(50,Math.round(d.allocPct)); $('#alloc').value=ap; $('#alV').textContent=Math.round(d.allocPct)+'%'; $('#alCap').textContent=money(d.alloc); $('#alCash').textContent=money(PORT-d.alloc)+' free';
+    $('#st-pos').innerHTML=d.positions.length?d.positions.map(function(p){
+      return '<tr><td><div class="tname">'+p[0]+'</div></td><td class="'+(p[1]==='Long'?'pos':'neg')+'">'+p[1]+'</td><td>'+p[2]+'</td><td>'+p[3]+'</td><td>'+p[4]+'</td><td class="'+p[6]+'">'+p[5]+'</td></tr>';
+    }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--muted-2);padding:22px">No open positions</td></tr>';
+    $('#st-ord').innerHTML=d.orders.length?d.orders.map(function(o){
+      return '<tr><td>'+o[0]+'</td><td><div class="tname">'+o[1]+'</div></td><td class="'+(o[2]==='Buy'?'pos':'neg')+'">'+o[2]+'</td><td>'+o[3]+'</td><td>'+o[4]+'</td><td><span class="pill '+o[6]+'">'+o[5]+'</span></td></tr>';
+    }).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--muted-2);padding:22px">No recent orders</td></tr>';
+    $('#st-entry').textContent=d.rules.entry; $('#st-exit').textContent=d.rules.exit; $('#st-sizing').textContent=d.rules.sizing; $('#st-guard').textContent=d.rules.guard;
+    $('#st-mret').textContent=d.metrics.ret; $('#st-msharpe').textContent=d.metrics.sharpe; $('#st-mdd').textContent=d.metrics.dd; $('#st-mwin').textContent=d.metrics.win; $('#st-mtrades').textContent=d.metrics.trades;
+    var act=$('#st-actions');
+    if(d.status==='live') act.innerHTML='<button class="btn btn-ghost btn-sm" data-view="builder">Edit</button> <button class="btn btn-ghost btn-sm st-pause">Pause</button>';
+    else if(d.status==='paper') act.innerHTML='<button class="btn btn-ghost btn-sm" data-view="builder">Edit</button> <button class="btn btn-accent btn-sm st-deploy">Go live</button>';
+    else act.innerHTML='<button class="btn btn-accent btn-sm st-resume">Resume</button>';
+    go('strategy'); $('#pageTitle').textContent=d.name; animPath('strat-eq');
+  }
+  function syncRow(id,status){
+    var tr=document.querySelector('#stratTable tr[data-strat="'+id+'"]'); if(!tr) return;
+    tr.dataset.status=status; var pill=tr.querySelector('.pill'); var actTd=tr.querySelector('.rowact');
+    if(status==='live'){pill.className='pill live';pill.textContent='Live';actTd.innerHTML='<button class="btn btn-ghost btn-sm act-pause">Pause</button>';}
+    else if(status==='paper'){pill.className='pill paper';pill.textContent='Paper';actTd.innerHTML='<button class="btn btn-accent btn-sm act-deploy">Go live</button>';}
+    else{pill.className='pill stopped';pill.textContent='Stopped';actTd.innerHTML='<button class="btn btn-ghost btn-sm act-resume">Resume</button>';}
+  }
+  // allocation control wiring
+  var alSlider=$('#alloc');
+  if(alSlider) alSlider.addEventListener('input',function(){
+    var pct=parseInt(alSlider.value,10), cap=Math.round(pct/100*PORT);
+    $('#alV').textContent=pct+'%'; $('#alCap').textContent=money(cap); $('#alCash').textContent=money(PORT-cap)+' free';
+    $('#fl-alloc').textContent=money(cap); $('#fl-allocs').textContent=pct+'% of portfolio';
+    $('#st-alloc').textContent=money(cap); $('#st-allocd').textContent=pct+'% of portfolio';
+  });
+  var alApply=$('#alApply'); if(alApply) alApply.addEventListener('click',function(){ if(curStrat){STRAT[curStrat].alloc=parseInt(alSlider.value,10)/100*PORT; STRAT[curStrat].allocPct=parseInt(alSlider.value,10);} toast('Allocation updated'); });
+  // navigation into strategy detail
+  document.addEventListener('click',function(e){
+    if(e.target.closest('#view-strategies button')) return;
+    var row=e.target.closest('#stratTable tbody tr'); if(row&&row.dataset.strat){ openStrategy(row.dataset.strat); return; }
+    var mini=e.target.closest('#view-dashboard .mini[data-strat]'); if(mini){ openStrategy(mini.dataset.strat); return; }
+    var sl=e.target.closest('.strat-link'); if(sl&&sl.dataset.strat){ openStrategy(sl.dataset.strat); return; }
+  });
+  // status actions inside detail
+  document.addEventListener('click',function(e){
+    if(!curStrat) return;
+    if(e.target.classList.contains('st-pause')){ STRAT[curStrat].status='stopped'; syncRow(curStrat,'stopped'); openStrategy(curStrat); toast('Strategy paused'); }
+    else if(e.target.classList.contains('st-deploy')){ STRAT[curStrat].status='live'; syncRow(curStrat,'live'); openStrategy(curStrat); toast('Strategy is now live'); }
+    else if(e.target.classList.contains('st-resume')){ STRAT[curStrat].status='paper'; syncRow(curStrat,'paper'); openStrategy(curStrat); toast('Strategy resumed in paper'); }
+  });
+
+  /* ---- builder ---- */
+  var sliders=[['rp','rpV',function(v){return v+'%';}],['sl','slV',function(v){return parseFloat(v).toFixed(1)+'%';}],
+    ['tp','tpV',function(v){return parseFloat(v).toFixed(1)+'R';}],['mo','moV',function(v){return v;}],
+    ['dl','dlV',function(v){return v+'%';}],['ps','psV',function(v){return v+'%';}],['mc','mcV',function(v){return v;}]];
+  sliders.forEach(function(s){ var el=$('#'+s[0]); if(!el) return; var out=$('#'+s[1]);
+    el.addEventListener('input',function(){ out.textContent=s[2](el.value); }); });
+
+  function rand(a,b){return a+Math.random()*(b-a);}
+  $('#compileBtn').addEventListener('click',function(){
+    $('#bEmpty').hidden=true; $('#bOut').hidden=false; $('#bLive').classList.add('show');
+    var rp=$('#rp').value, sl=$('#sl').value, tp=$('#tp').value, mo=$('#mo').value;
+    var rows=[
+      ['ok','universe','QQQ · NASDAQ'],
+      ['ok','entry','MACD(12,26,9) bull cross &amp; RSI(14) &lt; 70'],
+      ['ok','exit','+'+parseFloat(tp).toFixed(1)+'R take-profit / −'+parseFloat(sl).toFixed(1)+'% stop'],
+      ['ok','sizing',rp+'% account risk per trade'],
+      ['ok','guardrails','max '+mo+' open · 4% daily loss cap'],
+      ['run','→','running 5y backtest · '+(900+Math.floor(Math.random()*700))+' trades…']
+    ];
+    var log=$('#bLog'); log.innerHTML='';
+    rows.forEach(function(r){ var d=document.createElement('div'); d.className='row';
+      if(r[0]==='run'){ d.innerHTML='<span class="run">→</span> <span class="k" style="min-width:0"></span><span>'+r[2]+'</span>'; }
+      else { d.innerHTML='<span class="ok">✓</span> <span class="k">'+r[1]+'</span><span>'+r[2]+'</span>'; }
+      log.appendChild(d); });
+    var rowsEls=$$('.row',log); $('#bResult').classList.remove('show');
+    if(reduce){ rowsEls.forEach(function(x){x.classList.add('show');}); finish(); }
+    else { var i=0; (function step(){ if(i<rowsEls.length){ rowsEls[i].classList.add('show'); i++; setTimeout(step,300); } else setTimeout(finish,400); })(); }
+    function finish(){
+      var ret=rand(18,58), sh=rand(1.2,2.2), dd=rand(8,22), win=rand(48,60);
+      $('#rR').textContent='+'+ret.toFixed(1)+'%'; $('#rS').textContent=sh.toFixed(2);
+      $('#rD').textContent='−'+dd.toFixed(1)+'%'; $('#rW').textContent=Math.round(win)+'%';
+      $('#bResult').classList.add('show'); $('#bLive').classList.remove('show');
+    }
+  });
+  $('#bDeploy').addEventListener('click',function(){toast('Deployed to paper trading');});
+  $('#bSave').addEventListener('click',function(){toast('Strategy saved');});
+
+  /* ---- EXECUTION ---- */
+  function connectedBrokers(){
+    return $$('#view-connect .lrow').filter(function(r){ var s=r.querySelector('.brokerSw'); return s&&s.checked; })
+      .map(function(r){ return r.querySelector('.lname').textContent; });
+  }
+  function initExec(){
+    var sel=$('#routeSel'); if(!sel) return; var cur=sel.value; var bs=connectedBrokers();
+    sel.innerHTML='<option value="auto">Auto · best execution</option>'+bs.map(function(b){return '<option value="'+b+'">'+b+'</option>';}).join('');
+    if(cur && (cur==='auto' || bs.indexOf(cur)>-1)) sel.value=cur;
+    refreshOpen();
+  }
+  function refreshOpen(){
+    var n=$$('#orderBody .pill.working').length;
+    var st=$('#stOpen'); if(st) st.textContent=n;
+    var nav=$('#navOpenOrders'); if(nav){ nav.textContent=n; nav.style.display=n?'':'none'; }
+  }
+  function side(){ var b=$('.seg[data-seg="side"] .on'); return b?b.dataset.v:'buy'; }
+  function otype(){ var b=$('.seg[data-seg="type"] .on'); return b?b.dataset.v:'market'; }
+  function acct(){ var b=$('.seg[data-seg="acct"] .on'); return b?b.dataset.v:'paper'; }
+  function updateEst(){
+    var qty=parseFloat($('#oQty').value)||0; var ev=$('#estVal');
+    if(otype()==='limit'){ var lp=parseFloat($('#oLimit').value)||0; ev.textContent='≈ $'+(qty*lp).toLocaleString(undefined,{maximumFractionDigits:2}); }
+    else ev.textContent='Market order';
+  }
+  function updateSide(){
+    var s=side(); var btn=$('#placeOrder');
+    if(s==='buy'){ btn.style.background='var(--up)'; btn.style.color='#06150e'; btn.textContent='Place buy order'; }
+    else { btn.style.background='var(--down)'; btn.style.color='#fff'; btn.textContent='Place sell order'; }
+  }
+  $$('.seg').forEach(function(seg){
+    seg.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      $$('button',seg).forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
+      if(seg.dataset.seg==='type'){ $('#limitWrap').style.display=(b.dataset.v==='limit')?'block':'none'; updateEst(); }
+      if(seg.dataset.seg==='side'){ updateSide(); }
+    });
+  });
+  var oq=$('#oQty'), ol=$('#oLimit'); if(oq) oq.addEventListener('input',updateEst); if(ol) ol.addEventListener('input',updateEst);
+
+  function pad(n){return (n<10?'0':'')+n;}
+  $('#placeOrder') && $('#placeOrder').addEventListener('click',function(){
+    var sym=($('#oSym').value||'AAPL').toUpperCase().trim();
+    var qty=$('#oQty').value||'0';
+    var s=side(), ty=otype(), route=$('#routeSel').value;
+    var auto = route==='auto';
+    var broker = auto ? (connectedBrokers()[0]||'Alpaca') : route;
+    var typeLabel = ty==='limit' ? ('Limit '+($('#oLimit').value||'—')) : 'Market';
+    var status = ty==='market' ? 'filled' : 'working';
+    var now=new Date(); var t=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+    var sideCls = s==='buy'?'pos':'neg', sideTxt = s==='buy'?'Buy':'Sell';
+    var statusHtml = status==='filled'
+      ? '<span class="pill filled">Filled</span>'
+      : '<span class="pill working">Working</span> <button class="btn btn-ghost btn-sm ord-cancel" style="margin-left:8px">Cancel</button>';
+    var row='<tr><td>'+t+'</td><td><div class="tname">'+sym+'</div></td><td class="'+sideCls+'">'+sideTxt+'</td><td>'+qty+'</td><td>'+typeLabel+'</td><td>'+broker+'</td><td>'+statusHtml+'</td></tr>';
+    $('#orderBody').insertAdjacentHTML('afterbegin',row);
+    refreshOpen();
+    toast(sideTxt+' '+qty+' '+sym+' · '+(status==='filled'?'filled at ':'routed to ')+broker+(auto?' (auto)':''));
+  });
+  document.addEventListener('click',function(e){
+    if(e.target.classList.contains('ord-cancel')){
+      var td=e.target.closest('td');
+      td.innerHTML='<span class="pill cancelled">Cancelled</span>';
+      refreshOpen(); toast('Order cancelled');
+    }
+  });
+
+  /* ---- connect: copy, keys, brokers ---- */
+  $$('.copy').forEach(function(b){ b.addEventListener('click',function(){
+    var pre=$('#code-'+b.dataset.copy); if(!pre) return;
+    try{ navigator.clipboard.writeText(pre.innerText); }catch(e){}
+    var o=b.textContent; b.textContent='Copied'; setTimeout(function(){b.textContent=o;},1300);
+  });});
+  document.addEventListener('change',function(e){
+    if(e.target.classList.contains('brokerSw')){ var row=e.target.closest('.lrow'); var pill=row.querySelector('.pill');
+      if(e.target.checked){pill.className='pill live';pill.textContent='Connected';toast('Broker connected');}
+      else{pill.className='pill stopped';pill.textContent='Off';toast('Broker disconnected');} }
+    if(e.target.classList.contains('noteSw')){ toast('Notification preference saved'); }
+  });
+  document.addEventListener('click',function(e){ if(e.target.classList.contains('key-revoke')){ e.target.closest('.lrow').remove(); toast('API key revoked'); } });
+
+  /* modal: new key */
+  function genKey(){ var c='abcdef0123456789'; var s=''; for(var i=0;i<16;i++) s+=c[Math.floor(Math.random()*c.length)]; return 'vk_live_'+s; }
+  function openModal(html){ $('#modal').innerHTML=html; $('#overlay').classList.add('open'); }
+  function closeModal(){ $('#overlay').classList.remove('open'); }
+  $('#overlay').addEventListener('click',function(e){ if(e.target===$('#overlay')) closeModal(); });
+  $('#newKeyBtn').addEventListener('click',function(){
+    var key=genKey();
+    openModal('<h3>New API key</h3><p>Copy this key now — you won\'t be able to see it again.</p>'+
+      '<div class="codepanel"><div class="cbar"><span class="t" style="margin:0">secret key</span><button class="copy" id="mkCopy">Copy</button></div><pre style="font-size:12px">'+key+'</pre></div>'+
+      '<div class="acts"><button class="btn btn-ghost btn-sm" id="mkClose">Close</button><button class="btn btn-accent btn-sm" id="mkAdd">Add key</button></div>');
+    $('#mkCopy').addEventListener('click',function(){ try{navigator.clipboard.writeText(key);}catch(e){} this.textContent='Copied'; });
+    $('#mkClose').addEventListener('click',closeModal);
+    $('#mkAdd').addEventListener('click',function(){
+      var masked=key.slice(0,12)+'••••••••'+key.slice(-4);
+      var row=document.createElement('div'); row.className='lrow';
+      row.innerHTML='<div><div class="lname">New key</div><div class="ldesc keyrow">'+masked+'</div></div><div class="lright"><span class="ldesc">Just now</span><button class="btn btn-ghost btn-sm key-revoke">Revoke</button></div>';
+      $('#keyList').appendChild(row); closeModal(); toast('API key created');
+    });
+  });
+
+  /* settings saves + danger */
+  $('#saveProfile').addEventListener('click',function(){ var n=$('#setName').value||'Alex Quant';
+    $('#acctName').textContent=n; $('#avatar').textContent=(n.trim()[0]||'A').toUpperCase(); $('#acctEmail').textContent=$('#setEmail').value; toast('Profile saved'); });
+  $('#saveRisk').addEventListener('click',function(){ toast('Risk guardrails updated'); });
+  $('#dangerBtn').addEventListener('click',function(){
+    openModal('<h3 style="color:var(--down)">Close account?</h3><p>This stops all strategies and permanently deletes your data.</p><div class="acts"><button class="btn btn-ghost btn-sm" id="dCancel">Cancel</button><button class="btn btn-sm" id="dConfirm" style="background:var(--down);color:#fff">Yes, close it</button></div>');
+    $('#dCancel').addEventListener('click',closeModal);
+    $('#dConfirm').addEventListener('click',function(){ closeModal(); $('#app').hidden=true; var _s=document.getElementById('site'); if(_s)_s.hidden=false; toast('Account closed'); });
+  });
+})();
+
+</script>
+<script>
+(function(){
+  function show(s){ ['site','auth','app'].forEach(function(x){var el=document.getElementById(x); if(el) el.hidden=(x!==s);}); window.scrollTo(0,0); }
+  window.vegaShow=show;
+  window.vegaAuth=function(signup){ if(window.__setAuthMode) window.__setAuthMode(!!signup); show('auth'); };
+  window.vegaBack=function(){ show('site'); };
+  document.addEventListener('click',function(e){ var a=e.target.closest('[data-auth]'); if(a){ e.preventDefault(); window.vegaAuth(a.getAttribute('data-auth')==='signup'); } });
+})();
+</script>
+</body>
+</html>
